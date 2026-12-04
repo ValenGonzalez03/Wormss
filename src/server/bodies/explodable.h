@@ -3,9 +3,8 @@
 
 #include "../../common/game_constants.h"
 #include "body.h"
+#include "../world/server_explosion.h"
 #include "box2d/box2d.h"
-#include <iostream>
-#include <stdio.h>
 
 class Explodable : public Body {
  private:
@@ -24,6 +23,12 @@ class Explodable : public Body {
 
   void update_explosion_ray_contact(const b2Vec2& point, const b2Vec2& normal,
                                     float fraction) override;
+
+  Explosion create_explosion(World* world, float pos_x, float pos_y,
+                             float charge_intensity);
+
+  virtual Explosion intialize_explosion(float pos_x, float pos_y,
+                                        float charge_intensity) = 0;
 
   BodyExplosionInfo get_explosion_info() override;
 

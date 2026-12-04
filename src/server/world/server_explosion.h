@@ -7,6 +7,9 @@
 #include <map>
 #include <vector>
 
+class World;
+
+#define EXPLOSION_RADIUS 3
 #define EXPLOSION_DAMAGE_MULTIPLIER 3
 
 struct BodyRayInfo {
@@ -42,7 +45,9 @@ class Explosion {
 
   void try_add_affected_body(Body* body);
 
-  void apply_explosion_to_bodies();
+  void apply_explosion(World* world);
+
+  void apply_impulse_to_bodies();
 
   b2Vec2 get_center();
 

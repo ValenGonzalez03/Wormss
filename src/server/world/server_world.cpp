@@ -4,8 +4,6 @@
 #include <stdio.h>
 #include <chrono>
 
-#define EXPLOSION_RADIUS 3
-
 World::World() : world(std::make_shared<b2World>(b2Vec2(0.0f, -10.0f))) {
   world->SetContactListener(&contact_listener);
 }
@@ -66,44 +64,14 @@ void World::create_water() {
   water = new WaterBody(basic_data, adv_data, world.get());
 }
 
-void World::create_explosion(float pos_x, float pos_y, float charge_intensity) {
-  Explosion explosion(pos_x, pos_y, EXPLOSION_RADIUS, charge_intensity);
-  for (int i = 0; i < NUM_RAYS; i++) {
-    float angle_rad = (i / static_cast<float>(NUM_RAYS)) * 2.0f * b2_pi;
-    b2Vec2 center(pos_x, pos_y);
-    b2Vec2 ray_dir(EXPLOSION_RADIUS * sinf(angle_rad),
-                   EXPLOSION_RADIUS * cosf(angle_rad));
-    b2Vec2 ray_end = center + ray_dir;
-
-    ExplosionCallback callback(i, explosion);
-    world->RayCast(&callback, center, ray_end);
-
-    // std::cout << "Ray fraction n° " << i << ": " << callback.get_ray_fraction() << std::endl;
-    explosion.update_ray_fraction(i, callback.get_ray_fraction());
-    callback.evaluate_contact_for_bodies();
-  }
-  explosion.apply_explosion_to_bodies();
-  explosions.push_back(explosion);
-}
-
-void World::destroy_body(Body* body) {
-  world->DestroyBody(body->body);
-  delete body;
-}
-
-void World::step(float timeStep, int32 velocityIterations, int32 positionIterations) {
-  world->Step(timeStep, velocityIterations, positionIterations);
-}
-
-WormBody* World::get_worm(const uint8_t& player_id) {
-  auto it = std::find_if(worms.begin(), worms.end(), [player_id](WormBody* worm) {
-    return worm->get_id() == player_id;
-  });
+WormBody* World::get_worm(const uint8_t& worm_id) {
+  auto it = std::find_if(worms.begin(), worms.end(),
+                         [worm_id](WormBody* worm) { return worm->get_id() == worm_id; });
 
   if (it != worms.end()) {
     return *it;
   }
-  throw std::runtime_error("Worm with player_id " + std::to_string(player_id) +
+  throw std::runtime_error("Worm with id " + std::to_string(worm_id) +
                            " not found in the world.");
 }
 
@@ -118,14 +86,17 @@ void World::update_worms(float dt) {
 void World::update_explodables() {
   for (std::list<Explodable*>::iterator it = explodables.begin();
        it != explodables.end();) {
-    if ((*it)->has_exploded()) {
-      create_explosion((*it)->get_pos_x(), (*it)->get_pos_y(),
-                       (*it)->get_charge_intensity());
-      destroy_body(*it);
+    auto explodable = *it;
+    if (explodable->has_exploded()) {
+      Explosion explosion = explodable->create_explosion(
+          this, explodable->get_pos_x(), explodable->get_pos_y(),
+          explodable->get_charge_intensity());
+      explosions.push_back(explosion);
+
+      destroy_body(explodable);
       it = explodables.erase(it);
-      std::cout << "KABOOM" << std::endl;
     } else {
-      (*it)->update();
+      explodable->update();
       ++it;
     }
   }
@@ -158,14 +129,26 @@ bool World::are_all_bodies_at_rest() const {
   return true;
 }
 
-int World::get_worms_number() { return worms.size(); }
+void World::apply_pending_damage_to_worms() {
+  for (auto worm : worms) {
+    if (worm->has_pending_damage()) {
+      worm->apply_pending_damage();
+    }
+  }
+}
 
-int World::get_explodables_number() { return explodables.size(); }
+void World::step(float timeStep, int32 velocityIterations, int32 positionIterations) {
+  world->Step(timeStep, velocityIterations, positionIterations);
+}
 
 void World::ray_cast(b2RayCastCallback* callback, const b2Vec2& point1,
                      const b2Vec2& point2) {
   world->RayCast(callback, point1, point2);
 }
+
+int World::get_worms_number() { return worms.size(); }
+
+int World::get_explodables_number() { return explodables.size(); }
 
 std::list<WormAttr> World::get_worms_attr() {
   std::list<WormAttr> worms_attr;
@@ -205,25 +188,6 @@ std::list<ExplosionAttr> World::get_explosions_attr() {
   return explosions_attr;
 }
 
-void World::apply_pending_damage_to_worms() {
-  // Devuelve los IDs de los gusanos con daño acumulado. El orden refleja
-  // el orden interno de la lista de gusanos del mundo (orden de creación).
-  for (auto worm : worms) {
-    if (worm->has_pending_damage()) {
-      worm->apply_pending_damage();
-    }
-  }
-}
-
-// void World::apply_pending_damage_to(uint8_t worm_id) {
-//   for (auto worm : worms) {
-//     if (worm->get_id() == worm_id) {
-//       worm->apply_pending_damage();
-//       return;
-//     }
-//   }
-// }
-
 void World::delete_worms() {
   for (auto& worm : worms) {
     destroy_body(worm);
@@ -243,6 +207,11 @@ void World::delete_explodables() {
     destroy_body(explodable);
   }
   explodables.clear();
+}
+
+void World::destroy_body(Body* body) {
+  world->DestroyBody(body->body);
+  delete body;
 }
 
 World::~World() {

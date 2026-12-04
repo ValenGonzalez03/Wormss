@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #define TIME_DETONATION 5 * 60  // 5 segundos a 60 FPS
+#define GRENADE_INTENSITY 0.5f
 
 class GrenadeBody : public Explodable {
  private:
@@ -22,6 +23,9 @@ class GrenadeBody : public Explodable {
                        const BodyAdvData& adv_data, b2World* world);
 
   void update() override;
+
+  Explosion intialize_explosion(float pos_x, float pos_y,
+                                float charge_intensity) override;
 
   bool has_exceeded_width_limit();
 

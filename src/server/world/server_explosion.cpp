@@ -1,6 +1,8 @@
 // Fuente: https://www.iforce2d.net/b2dtut/explosions
 
 #include "server_explosion.h"
+#include "explosion_callback.h"
+#include "../world/server_world.h"
 #include <iostream>
 
 Explosion::Explosion(float pos_x, float pos_y, float radius, float charge_intensity) :
@@ -21,7 +23,24 @@ void Explosion::try_add_affected_body(Body* body) {
   }
 }
 
-void Explosion::apply_explosion_to_bodies() {
+void Explosion::apply_explosion(World* world) {
+  for (int i = 0; i < NUM_RAYS; i++) {
+    float angle_rad = (i / static_cast<float>(NUM_RAYS)) * 2.0f * b2_pi;
+    b2Vec2 center(pos_x, pos_y);
+    b2Vec2 ray_dir(EXPLOSION_RADIUS * sinf(angle_rad),
+                   EXPLOSION_RADIUS * cosf(angle_rad));
+    b2Vec2 ray_end = center + ray_dir;
+
+    ExplosionCallback callback(i, *this);
+    world->ray_cast(&callback, center, ray_end);
+
+    update_ray_fraction(i, callback.get_ray_fraction());
+    callback.evaluate_contact_for_bodies();
+  }
+  apply_impulse_to_bodies();
+}
+
+void Explosion::apply_impulse_to_bodies() {
   for (auto& [body_ptr, info] : affected_bodies) {
     BodyExplosionInfo expl_info = body_ptr->get_explosion_info();
     apply_explosion_impulse(body_ptr, expl_info, charge_intensity);
@@ -33,8 +52,6 @@ void Explosion::apply_explosion_impulse(Body* body, BodyExplosionInfo explosion_
                                         float charge_intensity) {
   float explotion_intensity = 1 - explosion_info.fraction_force;
   float impulse_mag = charge_intensity * explotion_intensity * BLAST_POWER;
-  std::cout << "fraction: " << explosion_info.fraction_force << std::endl;
-  std::cout << "explotion_intensity: " << explotion_intensity << std::endl;
   body->apply_impulse(impulse_mag * explosion_info.impulse_dir,
                       explosion_info.apply_point);
 }

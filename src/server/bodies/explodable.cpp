@@ -1,7 +1,7 @@
 #include "explodable.h"
 #include "box2d/box2d.h"
 #include "../../common/game_constants.h"
-#include <stdio.h>
+#include <iostream>
 
 const float delta_angle = static_cast<float>(1) * b2_pi / 180.0f;
 
@@ -26,6 +26,12 @@ float Explodable::explosion_intersect_value(float fraction) { return fraction; }
 void Explodable::update_explosion_ray_contact(const b2Vec2& point, const b2Vec2& normal,
                                               float fraction) { /* NADA */ }
 
+Explosion Explodable::create_explosion(World* world, float pos_x, float pos_y,
+                                       float charge_intensity) {
+  Explosion explosion = intialize_explosion(pos_x, pos_y, charge_intensity);
+  explosion.apply_explosion(world);
+  return explosion;
+}
 BodyExplosionInfo Explodable::get_explosion_info() {
   return BodyExplosionInfo{b2Vec2(0, 0), b2Vec2(0, 0), 0};
 }

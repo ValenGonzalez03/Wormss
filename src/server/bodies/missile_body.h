@@ -17,6 +17,9 @@ class MissileBody : public Explodable {
 
   void update() override;
 
+  Explosion intialize_explosion(float pos_x, float pos_y,
+                                float charge_intensity) override;
+
   bool has_exceeded_width_limit();
 
   bool has_exceeded_height_limit();

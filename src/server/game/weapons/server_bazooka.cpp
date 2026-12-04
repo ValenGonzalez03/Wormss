@@ -14,7 +14,9 @@ void ServerBazooka::attack(World& world, float charge_intensity, int& proj_id_co
 
   if (callback.did_hit_wall()) {
     b2Vec2 hit_point = callback.get_hit_point();
-    world.create_explosion(hit_point.x, hit_point.y, charge_intensity);
+    Explosion explosion =
+        Explosion(hit_point.x, hit_point.y, EXPLOSION_RADIUS, charge_intensity);
+    explosion.apply_explosion(&world);
   } else {
     ExplodableAttr proj_attr = worm->attack_projectile(missile_pos, proj_id_counter);
     proj_id_counter++;

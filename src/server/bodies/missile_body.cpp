@@ -13,6 +13,11 @@ void MissileBody::update() {
   }
 }
 
+Explosion MissileBody::intialize_explosion(float pos_x, float pos_y,
+                                           float charge_intensity) {
+  return Explosion(pos_x, pos_y, EXPLOSION_RADIUS, charge_intensity);
+}
+
 bool MissileBody::has_exceeded_width_limit() { return get_pos_x() < 0; }
 
 bool MissileBody::has_exceeded_height_limit() { return get_pos_y() < 0; }

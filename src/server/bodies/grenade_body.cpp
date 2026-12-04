@@ -25,6 +25,11 @@ void GrenadeBody::update() {
   }
 }
 
+Explosion GrenadeBody::intialize_explosion(float pos_x, float pos_y,
+                                           float charge_intensity) {
+  return Explosion(pos_x, pos_y, EXPLOSION_RADIUS, GRENADE_INTENSITY);
+}
+
 void GrenadeBody::check_grenade_in_movement() {
   b2Vec2 velocity = body->GetLinearVelocity();
   if (velocity.Length() < 0.01f) {

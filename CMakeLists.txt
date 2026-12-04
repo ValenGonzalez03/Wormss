@@ -70,7 +70,6 @@ add_executable(server
 					  ./src/server/world/server_world.cpp
 					  ./src/server/world/baseball_bat_callback.cpp
 					  ./src/server/world/contact_listener.cpp
-					  ./src/server/world/query_callback.cpp
 					  ./src/server/world/trajectory_missile_callback.cpp
 					  ./src/common/lib/socket.cpp 
 					  ./src/common/lib/liberror.cpp 

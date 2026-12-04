@@ -20,8 +20,8 @@
 #define GRENADE_WIDTH 0.6f   // En metros (Equivale a 15 pixeles)
 #define GRENADE_HEIGHT 0.8f  // En metros (Equivale a 20 pixeles)
 
-#define WATER_WIDTH (WORLD_WIDTH + 5)
-#define WATER_HEIGHT ((WORLD_HEIGHT * 0.1) + 1)
+#define WATER_WIDTH (2 * WORLD_WIDTH)
+#define WATER_HEIGHT (WORLD_HEIGHT * 0.1)
 
 #define LEFT 0
 #define RIGHT 1

@@ -23,7 +23,9 @@ BeamBody* World::create_beam(float pos_x, float pos_y, float angle, float length
 WormBody* World::create_worm(const uint8_t worm_id, const uint8_t player_id,
                              float spawn_x, float spawn_y, const GameConfig& config) {
   BodyBasicData basic_data{worm_id, spawn_x, spawn_y, 0.0f, WORM_WIDTH, WORM_HEIGHT};
-  BodyAdvData adv_data{1.0f, 0.2f, WORM_CATEGORY, BEAM_CATEGORY | MISSILE_CATEGORY};
+  BodyAdvData adv_data{
+      1.0f, 0.2f, WORM_CATEGORY,
+      BEAM_CATEGORY | MISSILE_CATEGORY | GRENADE_CATEGORY | WATER_CATEGORY};
   WormBody* worm = new WormBody(basic_data, adv_data, player_id, config.get_worm_health(),
                                 config.get_worm_speed(), world.get());
 
@@ -57,7 +59,7 @@ GrenadeBody* World::create_grenade(uint8_t id, float pos_x, float pos_y, float a
 }
 
 void World::create_water() {
-  BodyBasicData basic_data{0,    WATER_WIDTH / 2, WATER_HEIGHT / 2,
+  BodyBasicData basic_data{0,    WORLD_WIDTH / 2, WORLD_HEIGHT * 0.1f / 2,
                            0.0f, WATER_WIDTH,     WATER_HEIGHT};
   BodyAdvData adv_data{1.0f, 0.0f, WATER_CATEGORY,
                        WORM_CATEGORY | MISSILE_CATEGORY | GRENADE_CATEGORY};

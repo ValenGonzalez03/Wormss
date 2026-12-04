@@ -341,6 +341,7 @@ void WormBody::start_contact_with_beam(b2Fixture self_fixt) {
 void WormBody::start_contact_with_water(b2Fixture self_fixt) {
   // La guardia evita que el daño se acumule en cada frame de contacto con el agua.
   if (!submerged) {
+    std::cout << "Worm submerged in water!" << std::endl;
     submerged = true;
     take_damage(10000);
   }

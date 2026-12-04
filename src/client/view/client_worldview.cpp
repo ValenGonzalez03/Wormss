@@ -222,8 +222,8 @@ void WorldView::render_background() {
 void WorldView::render_water() {
   int water_w = convert_meters_to_pixels_x(WATER_WIDTH);
   int water_h = convert_meters_to_pixels_x(WATER_HEIGHT);
-  int water_x = 0 - camera.get_x();
-  int water_y = convert_meters_to_pixels_y(WATER_HEIGHT) - camera.get_y();
+  int water_x = (-water_w / 2) - camera.get_x();
+  int water_y = convert_meters_to_pixels_y(WORLD_HEIGHT * 0.1f) - camera.get_y();
 
   renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
   renderer.SetDrawColor(SDL2pp::Color(30, 100, 250, 160));

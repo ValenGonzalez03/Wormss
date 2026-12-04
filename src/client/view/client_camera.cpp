@@ -9,8 +9,12 @@ Camera::Camera(int width, int height) : camera_box(SDL2pp::Rect(0, 0, width, hei
 
 void Camera::update(int worm_x, int worm_y, int worm_width, int worm_height) {
   if (worm_fixed) {
-    camera_box.x = (worm_x + worm_width / 2.0f) - camera_box.GetW() / 2.0f;
-    camera_box.y = (worm_y + worm_height / 2.0f) - camera_box.GetH() / 2.0f;
+    int x = (worm_x + worm_width / 2.0f) - camera_box.GetW() / 2.0f;
+    camera_box.x = x <= 0 ? 0 : x;
+    int y = (worm_y + worm_height / 2.0f) - camera_box.GetH() / 2.0f;
+    camera_box.y = y >= (convert_meters_to_pixels_x(WORLD_HEIGHT) - camera_box.GetH())
+                       ? (convert_meters_to_pixels_x(WORLD_HEIGHT) - camera_box.GetH())
+                       : y;
   } else {
     if (moving_up) {
       if (camera_box.GetY() > 0)

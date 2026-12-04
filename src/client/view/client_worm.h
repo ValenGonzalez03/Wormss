@@ -49,6 +49,8 @@ class Worm {
 
   void render_health_indicator(int camera_x, int camera_y);
 
+  void render_bat_raycast_debug(int camera_x, int camera_y);
+
  public:
   Worm();
 

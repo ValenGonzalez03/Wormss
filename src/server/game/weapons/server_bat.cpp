@@ -13,10 +13,6 @@ void ServerBat::attack(World& world, float charge_intensity, int& proj_id_counte
   float bat_end_x = (worm_dir == RIGHT ? 1 : -1) * cosf(aim_angle);
   b2Vec2 bat_end_pos = worm_pos + (BAT_LENGTH * b2Vec2(bat_end_x, sinf(aim_angle)));
 
-  std::cout << "Worm pos: (" << worm_pos.x << ", " << worm_pos.y << ")" << std::endl;
-  std::cout << "Bat end pos: (" << bat_end_pos.x << ", " << bat_end_pos.y << ")"
-            << std::endl;
-
   world.ray_cast(current_bat_callback.get(), worm_pos, bat_end_pos);
 
   apply_attack_to_all_bodies();

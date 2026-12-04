@@ -66,6 +66,9 @@ void Worm::render(int frame, int camera_x, int camera_y) {
     render_worm_attacking(frame, camera_x, camera_y);
   } else if (this->worm_state == ATTACKING) {
     render_worm_attacking(frame, camera_x, camera_y);
+    if (std::getenv("DEBUG") != NULL) {
+      render_bat_raycast_debug(camera_x, camera_y);
+    }
   } else {
     render_worm_idle(frame, camera_x, camera_y);
   }
@@ -175,6 +178,23 @@ void Worm::render_health_indicator(int camera_x, int camera_y) {
 
   renderer.Copy(text_texture, SDL2pp::NullOpt,
                 SDL2pp::Rect(text_x, text_y, text_w, text_h));
+}
+
+void Worm::render_bat_raycast_debug(int camera_x, int camera_y) {
+  if (worm_state != ATTACKING || !weapon->is_same_weapon(BAT))
+    return;
+
+  // Mismo cálculo que ServerBat::attack(), pero en píxeles.
+  float length_px = convert_meters_to_pixels_x(3.0f);
+  float dir_sign = (direction == RIGHT ? 1.0f : -1.0f);
+
+  int start_x = pos_x - camera_x + width / 2;
+  int start_y = pos_y - camera_y + height / 2;
+  int end_x = start_x + static_cast<int>(dir_sign * cosf(aim_angle) * length_px);
+  int end_y = start_y - static_cast<int>(sinf(aim_angle) * length_px);
+
+  renderer.SetDrawColor(SDL2pp::Color(0, 255, 0));
+  renderer.DrawLine(SDL2pp::Point(start_x, start_y), SDL2pp::Point(end_x, end_y));
 }
 
 SDL_RendererFlip Worm::choose_flip_direction() {

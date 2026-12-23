@@ -2,7 +2,9 @@
 #include "../../common/game_state.h"
 #include "../../common/game_constants.h"
 #include "../../common/position.h"
+#include <iomanip>
 #include <memory>
+#include <sstream>
 
 WorldView::WorldView(ResourcePool &res_pool, SDL2pp::Renderer &rend, Camera &camera,
                      const uint8_t &id) :
@@ -354,6 +356,31 @@ void WorldView::render_charge_bar(uint8_t worm_id, float charge, float max_charg
   // Borde blanco
   renderer.SetDrawColor(SDL2pp::Color(255, 255, 255, 255));
   renderer.DrawRect(SDL2pp::Rect(bar_x, bar_y, BAR_WIDTH, BAR_HEIGHT));
+}
+
+void WorldView::render_turn_timer(float time_remaining) {
+  SDL2pp::Font font(RESOURCES_PATH "/Vera.ttf", 16);
+  std::ostringstream timer_text;
+  timer_text << std::fixed << std::setprecision(2) << time_remaining << " s";
+
+  SDL2pp::Texture text_texture(
+      renderer, font.RenderText_Blended(timer_text.str(), SDL_Color{255, 255, 255, 255}));
+
+  const int padding = 8;
+  const int margin = 12;
+  const int box_width = text_texture.GetWidth() + padding * 2;
+  const int box_height = text_texture.GetHeight() + padding * 2;
+  const int x = margin;
+  const int y = renderer.GetOutputHeight() - box_height - margin;
+  const SDL2pp::Rect box(x, y, box_width, box_height);
+
+  renderer.SetDrawColor(SDL2pp::Color(25, 25, 25, 230));
+  renderer.FillRect(box);
+  renderer.SetDrawColor(SDL2pp::Color(145, 145, 145, 255));
+  renderer.DrawRect(box);
+  renderer.Copy(text_texture, SDL2pp::NullOpt,
+                SDL2pp::Rect(x + padding, y + padding, text_texture.GetWidth(),
+                             text_texture.GetHeight()));
 }
 
 std::string WorldView::print_state(WormState state) {

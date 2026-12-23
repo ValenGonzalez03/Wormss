@@ -1,4 +1,9 @@
 #include "server_sender_thread.h"
+#include "../../common/game_constants.h"
+#include "../bodies/beam_body.h"
+#include "../world/server_world.h"
+#include "server_protocol.h"
+
 #include <arpa/inet.h>
 #include <list>
 

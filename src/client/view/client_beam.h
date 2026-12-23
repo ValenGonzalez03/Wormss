@@ -2,12 +2,10 @@
 #define CLIENT_BEAM_H_
 
 #include <vector>
-#include "../../common/position.h"
 #include <SDL2pp/SDL2pp.hh>
 
 class Beam {
  private:
-  // Position position;
   int width;
   int height;
   int pos_x;

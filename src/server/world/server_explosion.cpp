@@ -1,12 +1,16 @@
 // Fuente: https://www.iforce2d.net/b2dtut/explosions
 
+#include "../../common/game_constants.h"
 #include "server_explosion.h"
+#include "../bodies/body.h"
 #include "explosion_callback.h"
 #include "../world/server_world.h"
-#include <iostream>
+
+#define BLAST_POWER 20.0f
 
 Explosion::Explosion(float pos_x, float pos_y, float radius, float charge_intensity) :
-    pos_x(pos_x), pos_y(pos_y), radius(radius), charge_intensity(charge_intensity) {}
+    pos_x(pos_x), pos_y(pos_y), radius(radius), charge_intensity(charge_intensity),
+    fraction_rays(NUM_RAYS, 1) {}
 
 void Explosion::update() { time_since_explosion_started += 1.0f; }
 

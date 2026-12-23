@@ -1,16 +1,17 @@
 #ifndef SERVER_GAME_H
 #define SERVER_GAME_H
 
-#include "../../common/game_state.h"
-#include "box2d/box2d.h"
 #include "../world/server_world.h"
 #include "server_player.h"
-#include "worlds_reader.h"
-#include "game_config.h"
 #include "turn_manager.h"
-#include <stdio.h>
-#include <map>
+
 #include <utility>
+#include <chrono>
+#include <cstdint>
+#include <map>
+
+class GameConfig;
+struct GameState;
 
 #define FPS 60.0
 

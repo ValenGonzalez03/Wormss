@@ -3,7 +3,8 @@
 
 #include <map>
 #include <cstdint>
-#include "server_player.h"
+
+class Player;
 
 enum class TurnState { ACTIVE, POST_ATTACK_GRACE, FINISHED };
 

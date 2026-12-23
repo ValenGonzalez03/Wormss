@@ -1,5 +1,7 @@
 #include "client_worldview.h"
+#include "../../common/game_state.h"
 #include "../../common/game_constants.h"
+#include "../../common/position.h"
 #include <memory>
 
 WorldView::WorldView(ResourcePool &res_pool, SDL2pp::Renderer &rend, Camera &camera,
@@ -222,8 +224,10 @@ void WorldView::render_background() {
 void WorldView::render_water() {
   int water_w = convert_meters_to_pixels_x(WATER_WIDTH);
   int water_h = convert_meters_to_pixels_x(WATER_HEIGHT);
-  int water_x = (-water_w / 2) - camera.get_x();
-  int water_y = convert_meters_to_pixels_y(WORLD_HEIGHT * 0.1f) - camera.get_y();
+  int water_center_x = convert_meters_to_pixels_x(WATER_CENTER_X);
+  int water_center_y = convert_meters_to_pixels_y(WATER_CENTER_Y);
+  int water_x = water_center_x - water_w / 2 - camera.get_x();
+  int water_y = water_center_y - water_h / 2 - camera.get_y();
 
   renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
   renderer.SetDrawColor(SDL2pp::Color(30, 100, 250, 160));

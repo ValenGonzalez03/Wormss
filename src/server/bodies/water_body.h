@@ -2,7 +2,6 @@
 #define WATER_BODY_H
 
 #include "body.h"
-#include "../../common/game_constants.h"
 
 class WaterBody : public Body {
  public:

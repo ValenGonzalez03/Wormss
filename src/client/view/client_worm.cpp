@@ -1,4 +1,5 @@
 #include "client_worm.h"
+#include "../../common/game_state.h"
 
 #include <cmath>
 #include <string>

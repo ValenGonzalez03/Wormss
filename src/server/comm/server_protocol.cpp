@@ -1,7 +1,7 @@
 #include "server_protocol.h"
 
 #include "../../common/protocol_codes.h"
-
+#include "../game/server_game.h"
 #include "../runnable_commands/create_game_runnable.h"
 #include "../runnable_commands/join_game_runnable.h"
 #include "../runnable_commands/game_started_runnable.h"

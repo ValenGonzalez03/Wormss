@@ -1,13 +1,11 @@
 #ifndef CLIENT_SENDER_THREAD_H_
 #define CLIENT_SENDER_THREAD_H_
 
-#include <string>
-#include <memory>
-
-#include "../../common/message.h"
 #include "../../common/lib/queue.h"
 #include "../../common/lib/thread.h"
 #include "client_protocol.h"
+
+#include <memory>
 
 class ClientSenderThread : public Thread {
  private:

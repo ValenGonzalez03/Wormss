@@ -1,8 +1,9 @@
 #include "worlds_reader.h"
+#include "../world/server_world.h"
+
 #include <yaml-cpp/yaml.h>
 #include <iostream>
 #include <filesystem>
-#include <fstream>
 #include <memory>
 #include <algorithm>
 
@@ -72,4 +73,18 @@ std::vector<std::string> WorldsReader::get_world_names() {
   std::transform(world_paths.begin(), world_paths.end(), std::back_inserter(world_names),
                  [](const auto& pair) { return pair.first; });
   return world_names;
+}
+
+std::vector<std::shared_ptr<World>> WorldsReader::read_yaml_files(
+    const std::filesystem::path& directory) {
+  std::vector<std::shared_ptr<World>> worlds;
+  for (const auto& entry : std::filesystem::directory_iterator(directory)) {
+    try {
+      YAML::Node file = YAML::LoadFile(entry.path().string());
+      // load_file_info(file, worlds);
+    } catch (const std::exception& e) {
+      std::cerr << "Error al cargar el archivo YAML - " << e.what() << std::endl;
+    }
+  }
+  return worlds;
 }

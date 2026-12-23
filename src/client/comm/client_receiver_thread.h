@@ -1,13 +1,11 @@
 #ifndef CLIENT_RECEIVER_THREAD_H_
 #define CLIENT_RECEIVER_THREAD_H_
 
-#include <string>
-
-#include "../../common/message.h"
 #include "client_protocol.h"
-#include "../../common/game_state.h"
 #include "../../common/lib/queue.h"
 #include "../../common/lib/thread.h"
+
+struct GameState;
 
 class ClientReceiverThread : public Thread {
  private:

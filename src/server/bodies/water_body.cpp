@@ -1,4 +1,5 @@
 #include "water_body.h"
+#include "../../common/game_constants.h"
 
 WaterBody::WaterBody(const BodyBasicData& basic_data, const BodyAdvData& adv_data,
                      b2World* world) :

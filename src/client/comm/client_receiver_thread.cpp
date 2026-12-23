@@ -1,4 +1,5 @@
 #include "client_receiver_thread.h"
+#include "../../common/game_state.h"
 
 ClientReceiverThread::ClientReceiverThread(
     ClientProtocol &protocol, Queue<GameState> &recv_queue,  // NOLINT(runtime/references)

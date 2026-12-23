@@ -1,4 +1,5 @@
 #include "client_resource_pool.h"
+#include "../common/game_constants.h"
 #include <utility>
 
 #define SHORT_BEAM "short_beam"

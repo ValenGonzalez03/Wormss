@@ -2,14 +2,13 @@
 #define BODY_H
 
 #include "box2d/box2d.h"
-#include "../../common/game_constants.h"
 
 class WormBody;
 class BeamBody;
 class MissileBody;
 class GrenadeBody;
 
-class World;
+enum BODY_TYPES : uint8_t;
 
 struct UserData {
   BODY_TYPES type;
@@ -22,6 +21,22 @@ struct BodyExplosionInfo {
   float fraction_force;
 };
 
+struct BodyBasicData {
+  uint8_t id;
+  float pos_x;
+  float pos_y;
+  float angle;
+  float width;
+  float height;
+};
+
+struct BodyAdvData {
+  float density;
+  float friction;
+  uint16 category_bits;
+  uint16 mask_bits;
+};
+
 class Body {
  protected:
   b2Body* body;
@@ -30,8 +45,6 @@ class Body {
   const float height;
   const float angle;
   bool affected_by_explosions = false;
-
-  friend class World;
 
  public:
   Body(const BodyBasicData& basic_data, const BodyAdvData& adv_data, BODY_TYPES type,
@@ -90,7 +103,7 @@ class Body {
 
   virtual BodyExplosionInfo get_explosion_info() = 0;
 
-  // b2Body* get_body();
+  b2Body* get_body();
 
   uint8_t get_id();
 

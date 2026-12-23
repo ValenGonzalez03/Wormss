@@ -2,6 +2,7 @@
 #include "comm/server_accept_thread.h"
 #include <iostream>
 #include "../common/lib/socket.h"
+#include <unistd.h>
 
 Server::Server(const std::string &servname) : servname(servname) {}
 

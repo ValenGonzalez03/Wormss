@@ -1,11 +1,9 @@
 #ifndef BEAM_BODY_H
 #define BEAM_BODY_H
 
-#include "box2d/box2d.h"
 #include "body.h"
-#include "../../common/game_constants.h"
-#include <stdio.h>
-#include <iostream>
+
+struct BeamAttr;
 
 class BeamBody : public Body {
  public:

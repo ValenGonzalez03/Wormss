@@ -1,20 +1,17 @@
 #ifndef SERVER_GAMES_HANDLER_H
 #define SERVER_GAMES_HANDLER_H
 
-#include <algorithm>
 #include <list>
-#include <vector>
 #include <mutex>
 #include <map>
-#include <memory>
 #include <string>
 
-#include "../runnable_commands/command_runnable_game.h"
-#include "server_game.h"
-#include "game_manager.h"
-#include "../comm/server_receiver.h"
+#include "game_config.h"
+#include "worlds_reader.h"
 
-class Command;
+class GameManager;
+class ServerReceiver;
+class ServerSender;
 
 class GamesHandler {
  private:

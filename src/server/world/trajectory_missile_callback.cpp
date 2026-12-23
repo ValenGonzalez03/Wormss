@@ -1,4 +1,5 @@
 #include "trajectory_missile_callback.h"
+#include "../../common/game_constants.h"
 
 MissileCallback::MissileCallback() {}
 

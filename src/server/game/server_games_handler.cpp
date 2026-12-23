@@ -1,4 +1,12 @@
 #include "server_games_handler.h"
+#include "../comm/server_receiver.h"
+#include "../comm/server_sender_thread.h"
+#include "../game/game_manager.h"
+#include "../world/server_world.h"
+
+#include <algorithm>
+#include <iostream>
+#include <stdexcept>
 
 GamesHandler::GamesHandler() {
   auto world_names = worlds_reader.get_world_names();

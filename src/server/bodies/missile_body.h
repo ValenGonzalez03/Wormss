@@ -1,11 +1,7 @@
 #ifndef MISSILE_BODY_H
 #define MISSILE_BODY_H
 
-#include "../../common/game_constants.h"
 #include "explodable.h"
-#include "box2d/box2d.h"
-#include <iostream>
-#include <stdio.h>
 
 class MissileBody : public Explodable {
  private:

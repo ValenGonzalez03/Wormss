@@ -1,17 +1,26 @@
 #ifndef CLIENT_WORLDVIEW_H_
 #define CLIENT_WORLDVIEW_H_
 
-#include "../../common/game_state.h"
-#include "client_beam.h"
+#include <cstdint>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
 #include "../client_resource_pool.h"
-#include "client_camera.h"
 #include "client_worm.h"
+#include "client_beam.h"
 #include "client_explodable.h"
 #include "client_explosion.h"
-#include <utility>
-#include <string>
-#include <vector>
-#include <map>
+#include "client_camera.h"
+
+enum BODY_TYPES : uint8_t;
+enum PlayerFinalStatus : uint8_t;
+
+struct GameState;
+struct WormData;
+struct ExplodableData;
+struct ExplosionData;
 
 class WorldView {
  private:

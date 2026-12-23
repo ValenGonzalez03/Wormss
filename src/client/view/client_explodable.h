@@ -1,9 +1,9 @@
 #ifndef CLIENT_EXPLODABLE_H_
 #define CLIENT_EXPLODABLE_H_
 
-#include "../../common/game_state.h"
-#include "../../common/game_constants.h"
-#include "../client_resource_pool.h"
+#include <SDL2pp/SDL2pp.hh>
+
+struct ExplodableData;
 
 class Explodable {
  private:

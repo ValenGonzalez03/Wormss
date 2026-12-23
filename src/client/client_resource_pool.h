@@ -2,12 +2,24 @@
 #define CLIENT_RESOURCE_POOL_H_
 
 #include <SDL2pp/SDL2pp.hh>
+#include <cstdint>
 #include <map>
 #include <memory>
-#include <optional>
 #include <string>
 #include <vector>
-#include "../common/game_constants.h"
+
+enum WeaponType : uint8_t;
+
+struct texture_vals {
+  int x;
+  int y;
+  int width;
+  int height;
+
+  texture_vals operator+(const texture_vals &other) {
+    return {x + other.x, y + other.y, width + other.width, height + other.height};
+  }
+};
 
 enum BACKGROUND_COLOR { LIGHT_BLUE, YELLOW };
 

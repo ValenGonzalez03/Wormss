@@ -1,4 +1,5 @@
 #include "client_grenade.h"
+#include "../../common/game_constants.h"
 
 
 std::vector<SDL2pp::Texture *> Grenade::get_aim_textures(const ResourcePool &pool) {

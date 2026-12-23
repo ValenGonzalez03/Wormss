@@ -4,7 +4,8 @@
 #include <map>
 #include <list>
 #include <cstdint>
-#include "../bodies/worm_body.h"
+
+class WormBody;
 
 class Player {
  private:

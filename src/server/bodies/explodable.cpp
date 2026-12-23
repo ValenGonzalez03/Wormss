@@ -1,9 +1,9 @@
 #include "explodable.h"
-#include "box2d/box2d.h"
 #include "../../common/game_constants.h"
 #include <iostream>
 
 const float delta_angle = static_cast<float>(1) * b2_pi / 180.0f;
+#define EXPLODABLE_THROW_POWER 20.0f
 
 Explodable::Explodable(const BodyBasicData& basic_data, uint8_t dir,
                        const BodyAdvData& adv_data, BODY_TYPES type, b2World* world) :
@@ -13,8 +13,8 @@ Explodable::Explodable(const BodyBasicData& basic_data, uint8_t dir,
 
 void Explodable::apply_initial_impulse(float charge_intensity, float aim_angle) {
   this->charge_intensity = charge_intensity;
-  float vel_x = cos(aim_angle) * charge_intensity * BLAST_POWER;
-  float vel_y = sin(aim_angle) * charge_intensity * BLAST_POWER;
+  float vel_x = cos(aim_angle) * charge_intensity * EXPLODABLE_THROW_POWER;
+  float vel_y = sin(aim_angle) * charge_intensity * EXPLODABLE_THROW_POWER;
   b2Vec2 dir_vec = (direction == RIGHT ? b2Vec2(vel_x, vel_y) : b2Vec2(-vel_x, -vel_y));
   std::cout << "angle: " << aim_angle;
   std::cout << "  Dir: (" << dir_vec.x << ", " << dir_vec.y << ")" << std::endl;

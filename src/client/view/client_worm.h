@@ -1,12 +1,15 @@
 #ifndef CLIENT_WORM_H_
 #define CLIENT_WORM_H_
 
-#include "../../common/game_state.h"
-#include "../../common/game_constants.h"
+#include <cstdint>
+
 #include "../weapons/client_bazooka.h"
 #include "../weapons/client_bat.h"
 #include "../weapons/client_grenade.h"
 
+struct WormData;
+enum WormState : uint8_t;
+enum WeaponType : uint8_t;
 
 class Worm {
  private:
@@ -89,23 +92,6 @@ class Worm {
   }
 
   Worm &operator=(const Worm &other) = delete;
-  // Worm &operator=(const Worm &other) {
-  //   if (this == &other) {
-  //     return *this;
-  //   }
-
-  //   this->id = other.id;
-  //   this->pos_x = other.pos_x;
-  //   this->pos_y = other.pos_y;
-  //   this->width = other.width;
-  //   this->height = other.height;
-  //   this->aim_angle = other.aim_angle;
-  //   this->direction = other.direction;
-  //   this->worm_state = other.worm_state;
-  //   this->weapon = other.weapon;
-
-  //   return *this;
-  // }
 };
 
 

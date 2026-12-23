@@ -1,21 +1,24 @@
 #ifndef SERVER_WORLD_H
 #define SERVER_WORLD_H
 
-#include "box2d/box2d.h"
-#include "../game/game_config.h"
+#include "../../common/game_constants.h"
 #include "contact_listener.h"
-#include "../bodies/worm_body.h"
-#include "../bodies/beam_body.h"
-#include "../bodies/missile_body.h"
-#include "../bodies/grenade_body.h"
-#include "../bodies/water_body.h"
 #include "server_explosion.h"
+#include "box2d/box2d.h"
+
 #include <list>
 #include <vector>
-#include <stdio.h>
-#include <iostream>
 #include <memory>
 #include <string>
+
+class Body;
+class BeamBody;
+class Explodable;
+class GameConfig;
+class GrenadeBody;
+class MissileBody;
+class WaterBody;
+class WormBody;
 
 class World {
  private:
@@ -126,42 +129,9 @@ class World {
     this->background = new_background;
   }
 
-  World(const World& other) :
-      world(std::make_shared<b2World>(b2Vec2(0.0f, -10.0f))), worms(other.worms),
-      name(other.name), background(other.background),
-      contact_listener(other.contact_listener) {
-    world->SetContactListener(&contact_listener);
-    for (const auto& beam : other.beams) {
-      create_beam(beam->get_pos_x(), beam->get_pos_y(), beam->get_angle(),
-                  beam->get_width());
-    }
-    for (const auto& spawn_point : other.spawn_points) {
-      add_spawn_point(spawn_point[0], spawn_point[1]);
-    }
-  }
+  World(const World& other);
 
-  World& operator=(const World& other) {
-    if (this == &other) {
-      return *this;
-    }
-
-    this->name = other.name;
-    this->background = other.background;
-    this->contact_listener = other.contact_listener;
-    this->water = nullptr;
-    world->SetContactListener(&contact_listener);
-    this->world = std::make_shared<b2World>(b2Vec2(0.0f, -10.0f));
-
-    for (const auto& beam : other.beams) {
-      this->create_beam(beam->get_pos_x(), beam->get_pos_y(), beam->get_angle(),
-                        beam->get_width());
-    }
-    for (const auto& spawn_point : other.spawn_points) {
-      this->add_spawn_point(spawn_point[0], spawn_point[1]);
-    }
-
-    return *this;
-  }
+  World& operator=(const World& other);
 
   ~World();
 };

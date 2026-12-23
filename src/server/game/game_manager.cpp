@@ -1,7 +1,12 @@
 #include "game_manager.h"
 #include "../../common/constant_rate_loop.h"
+#include "../../common/game_state.h"
+#include "../comm/server_sender_thread.h"
+
+#include <iostream>
+#include <memory>
 #include <string>
-#include <thread>
+#include <unistd.h>
 
 #define QUEUE_MAX_SIZE 20
 

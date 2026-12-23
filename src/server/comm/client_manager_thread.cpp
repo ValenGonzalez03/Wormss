@@ -1,7 +1,9 @@
 #include "client_manager_thread.h"
+#include "../game/game_manager.h"
+#include "../game/server_games_handler.h"
 
+#include <iostream>
 #include <utility>
-#include <vector>
 #include <string>
 
 #define QUEUE_MAX_SIZE 20

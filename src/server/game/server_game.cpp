@@ -1,9 +1,12 @@
 #include "server_game.h"
+#include "game_config.h"
+#include "../../common/game_state.h"
+#include "../bodies/worm_body.h"
 #include "../world/trajectory_missile_callback.h"
 #include "../world/baseball_bat_callback.h"
 #include "box2d/box2d.h"
-#include <algorithm>
-#include <stdio.h>
+
+#include <iostream>
 #include <string>
 #include <vector>
 

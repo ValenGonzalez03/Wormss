@@ -1,17 +1,19 @@
 #ifndef CLIENT_MANAGER_THREAD_H
 #define CLIENT_MANAGER_THREAD_H
 
-#include "../../common/lib/socket.h"
-#include <atomic>
-#include <vector>
-#include <memory>
+#include "../../common/lib/thread.h"
+#include <cstdint>
+#include <mutex>
 
 #include "server_receiver.h"
 #include "server_sender_thread.h"
-#include "../../common/game_state.h"
-#include "../game/server_games_handler.h"
+#include "server_protocol.h"
 
 // class Player;
+
+class GameManager;
+class GamesHandler;
+class Socket;
 
 void start();
 void join();

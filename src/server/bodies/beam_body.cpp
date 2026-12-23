@@ -1,8 +1,7 @@
-#include "box2d/box2d.h"
 #include "beam_body.h"
-#include "worm_body.h"
-#include "missile_body.h"
-#include <stdio.h>
+#include "../../common/game_constants.h"
+
+#include <iostream>
 
 BeamBody::BeamBody(const BodyBasicData& basic_data, const BodyAdvData& adv_data,
                    b2World* world) :

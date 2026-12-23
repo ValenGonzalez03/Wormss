@@ -1,11 +1,7 @@
 #ifndef GRENADE_BODY_H
 #define GRENADE_BODY_H
 
-#include "../../common/game_constants.h"
 #include "explodable.h"
-#include "box2d/box2d.h"
-#include <iostream>
-#include <stdio.h>
 
 #define TIME_DETONATION 5 * 60  // 5 segundos a 60 FPS
 #define GRENADE_INTENSITY 0.5f

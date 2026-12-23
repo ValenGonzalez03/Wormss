@@ -3,11 +3,9 @@
 
 #include <cstdint>
 #include <vector>
-#include "box2d/box2d.h"
 
-#define PIXEL_PER_METER 25.0f  // 1 metro equivale a 25 pixeles
-#define WORLD_WIDTH 50.0f      // En metros (Equivale a 1250 pixeles)
-#define WORLD_HEIGHT 30.0f     // En metros (Equivale a 750 pixeles)
+#define WORLD_WIDTH 50.0f   // En metros (Equivale a 1250 pixeles)
+#define WORLD_HEIGHT 30.0f  // En metros (Equivale a 750 pixeles)
 
 #define WORM_WIDTH 0.8f   // En metros (Equivale a 20 pixeles)
 #define WORM_HEIGHT 1.0f  // En metros (Equivale a 25 pixeles)
@@ -22,6 +20,8 @@
 
 #define WATER_WIDTH (2 * WORLD_WIDTH)
 #define WATER_HEIGHT (WORLD_HEIGHT * 0.1)
+#define WATER_CENTER_X (WORLD_WIDTH / 2)
+#define WATER_CENTER_Y (WORLD_HEIGHT * 0.1 / 2)
 
 #define LEFT 0
 #define RIGHT 1
@@ -31,55 +31,25 @@
 #define JUMP_FORWARD 0
 #define JUMP_BACKWARD 1
 
+
+// Estado al finalizar la partida que dictamina la situación para cada jugador.
+// Enviado desde el servidor al cliente.
 enum PlayerFinalStatus : uint8_t { WINNER = 0, LOSER = 1, EARLY_EXIT = 2 };
 
-enum WormState { IDLE, MOVING, JUMPING, AIMING, CHARGING_ATTACK, ATTACKING };
+enum WormState : uint8_t { IDLE, MOVING, JUMPING, AIMING, CHARGING_ATTACK, ATTACKING };
 
-enum WeaponType { NONE, BAZOOKA, BAT, GRENADE };
+enum WeaponType : uint8_t { NONE, BAZOOKA, BAT, GRENADE };
 
-struct texture_vals {
-  int x;
-  int y;
-  int width;
-  int height;
-
-  texture_vals operator+(const texture_vals &other) {
-    return {x + other.x, y + other.y, width + other.width, height + other.height};
-  }
+enum BODY_TYPES : uint8_t {
+  WORM = 0,
+  WATER = 1,
+  BEAM = 2,
+  MISSILE = 3,
+  GRENADE_BODY = 4
 };
 
-enum BODY_TYPES { WORM = 0, WATER = 1, BEAM = 2, MISSILE = 3, GRENADE_BODY = 4 };
-
-enum BODY_CATEGORIES {
-  WORM_CATEGORY = 0x0001,
-  BEAM_CATEGORY = 0x0002,
-  MISSILE_CATEGORY = 0x0004,
-  GRENADE_CATEGORY = 0x0008,
-  WATER_CATEGORY = 0x0010
-};
-
-struct BodyBasicData {
-  uint8_t id;
-  float pos_x;
-  float pos_y;
-  float angle;
-  float width;
-  float height;
-};
-
-struct BodyAdvData {
-  float density;
-  float friction;
-  uint16 category_bits;
-  uint16 mask_bits;
-};
-
-#define FALL_DAMAGE_THRESHOLD 3.0f    // Metros mínimos de caída para recibir daño
-#define FALL_DAMAGE_MULTIPLIER 10.0f  // Daño por cada metro adicional al threshold
-
-// Tiempo en segundos entre la resolución de daño de cada gusano al final del turno
-#define DAMAGE_RESOLUTION_INTERVAL 0.5f
-
+// Atributos de un gusano generados por el servidor y enviados, por medio del GameState,
+// al cliente para que este pueda renderizarlo.
 struct WormAttr {
   uint8_t id;
   uint8_t player_id;
@@ -92,6 +62,8 @@ struct WormAttr {
   float aim_angle;  // En radianes
 };
 
+// Atributos de una viga generados por el servidor y enviados, por medio del GameState,
+// al cliente para que este pueda renderizarla.
 struct BeamAttr {
   float pos_x;  // En metros
   float pos_y;  // En metros
@@ -99,6 +71,8 @@ struct BeamAttr {
   float width;  // En metros
 };
 
+// Atributos de un Explodable (misil o granada) generados por el servidor y enviados,
+// por medio del GameState, al cliente para que este pueda renderizarlo.
 struct ExplodableAttr {
   uint8_t id;
   BODY_TYPES type;
@@ -108,14 +82,16 @@ struct ExplodableAttr {
   uint8_t direction;
 };
 
-#define NUM_RAYS 16
-#define BLAST_POWER 20.0f
-
+// Atributos de una explosión generados por el servidor y enviados, por medio del GameState,
+// al cliente para que este pueda renderizarla.
 struct ExplosionAttr {
   float pos_x;
   float pos_y;
   float radius;
   std::vector<float> ray_fractions;
 };
+
+#define NUM_RAYS 16
+
 
 #endif

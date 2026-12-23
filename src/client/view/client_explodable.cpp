@@ -1,4 +1,5 @@
 #include "client_explodable.h"
+#include "../../common/game_state.h"
 
 #include <cmath>
 #include <box2d/b2_common.h>

@@ -1,9 +1,10 @@
 #ifndef CLIENT_WEAPON_H
 #define CLIENT_WEAPON_H
 
-#include "../../common/game_constants.h"
 #include "../client_resource_pool.h"
 #include <vector>
+
+enum WeaponType : uint8_t;
 
 class Weapon {
  private:

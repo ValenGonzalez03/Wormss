@@ -3,10 +3,7 @@
 
 #include "game_constants.h"
 
-#include <cstdlib>
-#include <cstring>
-#include <iostream>
-#include <vector>
+#define PIXEL_PER_METER 25.0f  // 1 metro equivale a 25 pixeles
 
 // Recibe un numero en metros y devuelve el equivalente en pixeles
 static int convert_meters_to_pixels_x(float pos_x) { return pos_x * PIXEL_PER_METER; }

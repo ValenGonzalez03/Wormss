@@ -2,12 +2,14 @@
 #define SERVER_EXPLOSION_H
 
 #include "box2d/box2d.h"
-#include "../../common/game_constants.h"
-#include "../bodies/body.h"
+
 #include <map>
 #include <vector>
 
 class World;
+class Body;
+
+struct BodyExplosionInfo;
 
 #define EXPLOSION_RADIUS 3
 #define EXPLOSION_DAMAGE_MULTIPLIER 3
@@ -26,7 +28,7 @@ class Explosion {
   float radius;
   float charge_intensity;
   float time_since_explosion_started = 0;
-  std::vector<float> fraction_rays = std::vector<float>(NUM_RAYS, 1);
+  std::vector<float> fraction_rays;
   std::map<Body*, BodyExplosionInfo> affected_bodies;
 
   void apply_explosion_impulse(Body* body, BodyExplosionInfo explosion_info,

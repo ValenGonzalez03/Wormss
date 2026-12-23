@@ -1,4 +1,7 @@
 #include "server_player.h"
+#include "../bodies/worm_body.h"
+
+#include <iostream>
 #include <algorithm>
 
 Player::Player(uint8_t player_id) : player_id(player_id) {}

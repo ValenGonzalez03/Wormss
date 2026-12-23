@@ -1,5 +1,5 @@
 #include "body.h"
-#include "box2d/box2d.h"
+#include "../../common/game_constants.h"
 
 Body::Body(const BodyBasicData& basic_data, const BodyAdvData& adv_data, BODY_TYPES type,
            b2BodyType body_type, b2World* world) :
@@ -114,6 +114,8 @@ float Body::get_width() { return width; }
 float Body::get_height() { return height; }
 
 float Body::get_angle() { return body->GetAngle(); }
+
+b2Body* Body::get_body() { return body; }
 
 UserData* Body::get_user_data() {
   return reinterpret_cast<UserData*>(body->GetUserData().pointer);

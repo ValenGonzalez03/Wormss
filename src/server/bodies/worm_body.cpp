@@ -1,13 +1,14 @@
 #include "worm_body.h"
-#include "grenade_body.h"
-#include "missile_body.h"
-#include "box2d/box2d.h"
 #include "../../common/game_constants.h"
 #include "../game/weapons/server_bazooka.h"
 #include "../game/weapons/server_bat.h"
 #include "../game/weapons/server_grenade.h"
-#include <stdio.h>
+
+#include <iostream>
 #include <algorithm>
+
+#define FALL_DAMAGE_THRESHOLD 3.0f    // Metros mínimos de caída para recibir daño
+#define FALL_DAMAGE_MULTIPLIER 10.0f  // Daño por cada metro adicional al threshold
 
 const float delta_angle = static_cast<float>(1) * b2_pi / 180.0f;
 

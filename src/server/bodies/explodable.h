@@ -1,10 +1,8 @@
 #ifndef EXPLODABLE_H
 #define EXPLODABLE_H
 
-#include "../../common/game_constants.h"
 #include "body.h"
 #include "../world/server_explosion.h"
-#include "box2d/box2d.h"
 
 class Explodable : public Body {
  private:

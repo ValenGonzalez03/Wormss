@@ -4,10 +4,12 @@
 #include "../../common/game_state.h"
 #include "../../common/lib/queue.h"
 #include "../../common/lib/thread.h"
-#include "../world/server_world.h"
-#include "server_protocol.h"
+#include <cstdint>
 #include <map>
 #include <string>
+
+class ServerProtocol;
+class World;
 
 class ServerSender : public Thread {
  private:

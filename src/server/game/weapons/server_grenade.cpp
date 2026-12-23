@@ -1,7 +1,6 @@
 #include "server_grenade.h"
 #include "../../bodies/worm_body.h"
 #include "../../world/server_world.h"
-#include "../../../common/game_constants.h"
 
 void ServerGrenade::attack(World& world, float charge_intensity, int& proj_id_counter) {
   b2Vec2 grenade_pos =

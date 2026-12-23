@@ -3,16 +3,14 @@
 
 #include <cstdint>
 #include <string>
-#include <cstring>
 #include <iostream>
 #include <memory>
-#include <utility>
 #include <map>
 
-#include "../../common/game_constants.h"
 #include "../../common/commands/command.h"
-#include "../../common/lib/liberror.h"
 #include "../../common/lib/socket.h"
+
+struct BeamAttr;
 
 class ClientProtocol {
  private:

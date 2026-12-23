@@ -1,13 +1,11 @@
 #ifndef WORM_BODY_H
 #define WORM_BODY_H
 
-#include "../../common/game_constants.h"
 #include "body.h"
-#include "box2d/box2d.h"
 #include "../game/weapons/server_weapon.h"
+#include "../../common/game_constants.h"
+
 #include <memory>
-#include <iostream>
-#include <stdio.h>
 
 #define TIME_ATTACKING 0.5
 

@@ -1,4 +1,5 @@
 #include "client_explosion.h"
+#include "../../common/game_constants.h"
 
 #include <cmath>
 #include <box2d/b2_common.h>

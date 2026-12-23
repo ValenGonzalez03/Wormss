@@ -1,8 +1,67 @@
 #include "server_world.h"
-#include "box2d/box2d.h"
+#include "../bodies/beam_body.h"
+#include "../bodies/body.h"
+#include "../bodies/explodable.h"
+#include "../bodies/grenade_body.h"
+#include "../bodies/missile_body.h"
+#include "../bodies/water_body.h"
+#include "../bodies/worm_body.h"
+#include "../game/game_config.h"
 #include "explosion_callback.h"
-#include <stdio.h>
+
+#include <algorithm>
 #include <chrono>
+#include <stdexcept>
+#include <string>
+#include <thread>
+
+// Tiempo en segundos entre la resolución de daño de cada gusano al final del turno
+#define DAMAGE_RESOLUTION_INTERVAL 0.2f
+
+enum BODY_CATEGORIES {
+  WORM_CATEGORY = 0x0001,
+  BEAM_CATEGORY = 0x0002,
+  MISSILE_CATEGORY = 0x0004,
+  GRENADE_CATEGORY = 0x0008,
+  WATER_CATEGORY = 0x0010
+};
+
+World::World(const World& other) :
+    world(std::make_shared<b2World>(b2Vec2(0.0f, -10.0f))), worms(other.worms),
+    name(other.name), background(other.background),
+    contact_listener(other.contact_listener) {
+  world->SetContactListener(&contact_listener);
+  for (const auto& beam : other.beams) {
+    create_beam(beam->get_pos_x(), beam->get_pos_y(), beam->get_angle(),
+                beam->get_width());
+  }
+  for (const auto& spawn_point : other.spawn_points) {
+    add_spawn_point(spawn_point[0], spawn_point[1]);
+  }
+}
+
+World& World::operator=(const World& other) {
+  if (this == &other) {
+    return *this;
+  }
+
+  this->name = other.name;
+  this->background = other.background;
+  this->contact_listener = other.contact_listener;
+  this->water = nullptr;
+  world->SetContactListener(&contact_listener);
+  this->world = std::make_shared<b2World>(b2Vec2(0.0f, -10.0f));
+
+  for (const auto& beam : other.beams) {
+    this->create_beam(beam->get_pos_x(), beam->get_pos_y(), beam->get_angle(),
+                      beam->get_width());
+  }
+  for (const auto& spawn_point : other.spawn_points) {
+    this->add_spawn_point(spawn_point[0], spawn_point[1]);
+  }
+
+  return *this;
+}
 
 World::World() : world(std::make_shared<b2World>(b2Vec2(0.0f, -10.0f))) {
   world->SetContactListener(&contact_listener);
@@ -59,8 +118,8 @@ GrenadeBody* World::create_grenade(uint8_t id, float pos_x, float pos_y, float a
 }
 
 void World::create_water() {
-  BodyBasicData basic_data{0,    WORLD_WIDTH / 2, WORLD_HEIGHT * 0.1f / 2,
-                           0.0f, WATER_WIDTH,     WATER_HEIGHT};
+  BodyBasicData basic_data{0,    WATER_CENTER_X, WATER_CENTER_Y,
+                           0.0f, WATER_WIDTH,    WATER_HEIGHT};
   BodyAdvData adv_data{1.0f, 0.0f, WATER_CATEGORY,
                        WORM_CATEGORY | MISSILE_CATEGORY | GRENADE_CATEGORY};
   water = new WaterBody(basic_data, adv_data, world.get());
@@ -134,6 +193,8 @@ bool World::are_all_bodies_at_rest() const {
 void World::apply_pending_damage_to_worms() {
   for (auto worm : worms) {
     if (worm->has_pending_damage()) {
+      std::this_thread::sleep_for(
+          std::chrono::duration<float>(DAMAGE_RESOLUTION_INTERVAL));
       worm->apply_pending_damage();
     }
   }
@@ -212,7 +273,7 @@ void World::delete_explodables() {
 }
 
 void World::destroy_body(Body* body) {
-  world->DestroyBody(body->body);
+  world->DestroyBody(body->get_body());
   delete body;
 }
 

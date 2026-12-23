@@ -1,4 +1,5 @@
 #include "explosion_callback.h"
+#include "../bodies/body.h"
 #include <iostream>
 
 ExplosionCallback::ExplosionCallback(int num, Explosion& expl) :

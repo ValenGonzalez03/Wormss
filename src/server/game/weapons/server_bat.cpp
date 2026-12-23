@@ -1,7 +1,6 @@
 #include "server_bat.h"
 #include "../../bodies/worm_body.h"
 #include "../../world/server_world.h"
-#include "../../../common/game_constants.h"
 
 void ServerBat::attack(World& world, float charge_intensity, int& proj_id_counter) {
   b2Vec2 worm_pos = b2Vec2(worm->get_pos_x(), worm->get_pos_y());

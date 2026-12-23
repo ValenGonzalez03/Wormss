@@ -1,4 +1,5 @@
 #include "client_bat.h"
+#include "../../common/game_constants.h"
 
 std::vector<SDL2pp::Texture *> Bat::get_aim_textures(const ResourcePool &pool) {
   return pool.get_worm_aiming(BAT);

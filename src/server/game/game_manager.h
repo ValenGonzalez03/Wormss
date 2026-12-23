@@ -1,35 +1,24 @@
 #ifndef GAME_MANAGER_H
 #define GAME_MANAGER_H
 
-#include <algorithm>
 #include <list>
-#include <map>
 #include <mutex>
-
-#include "math.h"
 #include <chrono>
-#include <cmath>
-#include <iostream>
-#include <unistd.h>
-#include <memory>
+#include <cstdint>
 
-#include "../../common/commands/command.h"
-#include "../../common/constant_rate_loop.h"
-#include "../../common/game_state.h"
 #include "../../common/lib/queue.h"
 #include "../../common/lib/thread.h"
 #include "../comm/broadcaster.h"
-#include "../comm/server_sender_thread.h"
 #include "../runnable_commands/command_runnable_game.h"
 #include "server_game.h"
+
+class GameConfig;
+class ServerSender;
+class World;
 
 #define MAX_PLAYERS 2
 #define MS_PER_UPDATE 10
 // #define RATE 0.01
-
-typedef duration<float, duration<float>> dur_ms;
-typedef time_point<steady_clock, milliseconds> time_p_ms;
-typedef duration<float> dur_f;
 
 class GameManager : public Thread {
  private:

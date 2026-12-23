@@ -2,7 +2,6 @@
 #include "../../bodies/worm_body.h"
 #include "../../world/server_world.h"
 #include "../../world/trajectory_missile_callback.h"
-#include "../../../common/game_constants.h"
 
 void ServerBazooka::attack(World& world, float charge_intensity, int& proj_id_counter) {
   b2Vec2 missile_pos = worm->calculate_projectile_launch_position(

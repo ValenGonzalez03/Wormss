@@ -2,11 +2,8 @@
 #define EXPLOSION_CALLBACK_H
 
 #include "box2d/box2d.h"
-#include "../bodies/body.h"
 #include "server_explosion.h"
 #include <list>
-
-
 
 class ExplosionCallback : public b2RayCastCallback {
  private:

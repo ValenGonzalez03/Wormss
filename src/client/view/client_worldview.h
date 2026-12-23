@@ -81,8 +81,8 @@ class WorldView {
   // Renderiza la barra de carga del ataque del gusano en pantalla.
   void render_charge_bar(uint8_t worm_id, float charge, float max_charge);
 
-  // Renderiza el tiempo restante del turno actual.
-  void render_turn_timer(float time_remaining);
+  // Renderiza el tiempo restante del turno actual y el intervalo de gracia post ataque.
+  void render_turn_timer(float time_remaining, float post_attack_grace_remaining);
 
   // Setea un background al mundo
   void set_background(const std::string &path);

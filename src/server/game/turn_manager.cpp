@@ -47,6 +47,7 @@ void TurnManager::next_turn() {
   if (current_player_it == players->end()) {
     current_player_it = players->begin();
   }
+  current_player_it->second.get_current_worm()->reset_attack_flag();
   current_player_it->second.get_current_worm()->reset_damage_flag();
   time_remaining = TURN_DURATION;
   post_attack_grace_remaining = 0.0f;

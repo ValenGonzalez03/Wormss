@@ -189,7 +189,7 @@ void Game::attack(const uint8_t& player_id, float charge_intensity) {
   auto player = turn_manager.get_current_player();
   WormBody* worm = player.get_current_worm();
 
-  if (worm->get_state() == ATTACKING)
+  if (worm->has_attacked_this_turn())
     return;
 
   ServerWeapon* weapon = worm->get_weapon_selected();

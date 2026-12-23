@@ -223,6 +223,7 @@ void WormBody::set_to_charge() { state = CHARGING_ATTACK; }
 
 void WormBody::set_to_attack() {
   state = ATTACKING;
+  attacked_this_turn = true;
   attacking_remaining = TIME_ATTACKING;
 }
 
@@ -322,6 +323,10 @@ bool WormBody::is_awake() const { return body->IsAwake(); }
 bool WormBody::has_taken_damage() const { return took_damage_this_frame; }
 
 void WormBody::reset_damage_flag() { took_damage_this_frame = false; }
+
+bool WormBody::has_attacked_this_turn() const { return attacked_this_turn; }
+
+void WormBody::reset_attack_flag() { attacked_this_turn = false; }
 
 void WormBody::reset_state() { state = IDLE; }
 

@@ -18,8 +18,8 @@ class WormBody : public Body {
   float jump_vel_forward = 5;
   float jump_vel_backward = 5;
 
-  // WeaponType current_weapon = BAZOOKA;
   std::unique_ptr<ServerWeapon> current_weapon;
+
   // Atributos de estado del gusano
   WormState state = IDLE;
   uint8_t direction = RIGHT;
@@ -32,6 +32,7 @@ class WormBody : public Body {
   bool tracking_fall = false;
   float max_y_while_in_air = 0.0f;
 
+  bool attacked_this_turn = false;
   float attacking_remaining = 0;
 
   bool took_damage_this_frame = false;
@@ -148,6 +149,10 @@ class WormBody : public Body {
   bool has_taken_damage() const;
 
   void reset_damage_flag();
+
+  bool has_attacked_this_turn() const;
+
+  void reset_attack_flag();
 
   // --- Daño diferido ---
   // Devuelve true si el gusano tiene daño pendiente de aplicar.

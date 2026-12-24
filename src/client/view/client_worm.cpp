@@ -203,11 +203,12 @@ SDL_RendererFlip Worm::choose_flip_direction() {
   return (direction == RIGHT ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
-int Worm::get_pos_x() { return pos_x; }
-int Worm::get_pos_y() { return pos_y; }
-int Worm::get_width() { return width; }
-int Worm::get_height() { return height; }
-bool Worm::is_dead() { return dead; }
+int Worm::get_pos_x() const { return pos_x; }
+int Worm::get_pos_y() const { return pos_y; }
+int Worm::get_width() const { return width; }
+int Worm::get_height() const { return height; }
+uint32_t Worm::get_health() const { return health; }
+bool Worm::is_dead() const { return dead; }
 void Worm::set_dead() { dead = true; }
 
 Worm::~Worm() {

@@ -72,12 +72,12 @@ class Worm {
   // Renderiza el worm en función de su estado actual
   void render(int frame, int camera_x, int camera_y);
 
-  int get_pos_x();
-  int get_pos_y();
-  int get_width();
-  int get_height();
-  uint32_t get_health();
-  bool is_dead();
+  int get_pos_x() const;
+  int get_pos_y() const;
+  int get_width() const;
+  int get_height() const;
+  uint32_t get_health() const;
+  bool is_dead() const;
   void set_dead();
 
   ~Worm();

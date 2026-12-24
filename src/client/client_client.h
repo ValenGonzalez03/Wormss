@@ -4,7 +4,6 @@
 #include <SDL2pp/SDL2pp.hh>
 #include <SDL2/SDL.h>
 #include <string>
-#include <utility>
 #include <set>
 #include <memory>
 
@@ -12,7 +11,7 @@
 #include "../common/constant_rate_loop.h"
 #include "../common/game_state.h"
 #include "../common/lib/queue.h"
-#include "client_view.h"
+#include "view/client_view.h"
 #include "client_resource_pool.h"
 #include "comm/client_protocol.h"
 #include "comm/client_receiver_thread.h"
@@ -20,11 +19,6 @@
 
 #define MAX_CHARGE 20.0f
 #define CHARGE_RATE 0.15f
-// #define BAT_CHARGE 8.0f
-
-// static constexpr float MAX_CHARGE = 20.0f;
-// static constexpr float CHARGE_RATE = 0.15f;
-
 
 class Client {
  private:

@@ -2,6 +2,7 @@
 
 #include <list>
 #include <algorithm>
+#include <utility>
 
 #include "../common/commands/create_game.h"
 #include "../common/commands/join_game.h"
@@ -124,7 +125,7 @@ void Client::manage_end_of_game() {
   auto finish_byte = prot.recv_byte(&was_closed);
 
   PlayerFinalStatus status = static_cast<PlayerFinalStatus>(finish_byte);
-  view.world_view.render_final_text(status);
+  view.interface_view.render_final_text(status);
   view.renderer.Present();
   SDL_Delay(5000);  // Muestra el mensaje final por 5 segundos
 }
@@ -201,15 +202,17 @@ bool Client::execute_frame() {
   view.renderer.Clear();
   view.world_view.render(frame_ticks);
   if (std::getenv("DEBUG") != NULL) {
-    view.world_view.render_text(game_state.get_worms()[player_id], game_state);
+    view.interface_view.render_text(game_state.get_worms()[player_id], game_state);
   }
-  view.world_view.render_weapon_grid();
+  view.interface_view.render_weapon_grid();
   if (is_charging_attack && game_state.current_turn_player_id == player_id) {
-    view.world_view.render_charge_bar(game_state.current_turn_worm_id, charge_power,
-                                      MAX_CHARGE);
+    view.interface_view.render_charge_bar(
+        view.world_view.get_worm(game_state.current_turn_worm_id), charge_power,
+        MAX_CHARGE);
   }
-  view.world_view.render_turn_timer(game_state.turn_time_remaining);
-  view.world_view.render_post_attack_grace_timer(game_state.post_attack_grace_remaining);
+  view.interface_view.render_post_attack_grace_timer(
+      game_state.post_attack_grace_remaining);
+  view.interface_view.render_turn_timer(game_state.turn_time_remaining);
   // std::cout << charge_power  << " y " << is_charging_attack << std::endl;
 
   // Show rendered frame

@@ -72,26 +72,28 @@ class WorldView {
   // Renderiza la world_view.
   void render(int frame);
 
-  // Renderiza texto en pantalla del estado actual del juego (En forma de debug).
-  void render_text(const WormData &worm_data, const GameState &game_state);
+  // // Renderiza texto en pantalla del estado actual del juego (En forma de debug).
+  // void render_text(const WormData &worm_data, const GameState &game_state);
 
-  // Renderiza el texto final del juego en pantalla para cada cliente.
-  void render_final_text(PlayerFinalStatus status);
+  // // Renderiza el texto final del juego en pantalla para cada cliente.
+  // void render_final_text(PlayerFinalStatus status);
 
-  // Renderiza la barra de carga del ataque del gusano en pantalla.
-  void render_charge_bar(uint8_t worm_id, float charge, float max_charge);
+  // // Renderiza la barra de carga del ataque del gusano en pantalla.
+  // void render_charge_bar(uint8_t worm_id, float charge, float max_charge);
 
-  // Renderiza las cajas vacías de la grilla de armas.
-  void render_weapon_grid();
+  // // Renderiza las cajas vacías de la grilla de armas.
+  // void render_weapon_grid();
 
-  // Renderiza el tiempo restante del turno actual.
-  void render_turn_timer(float time_remaining);
+  // // Renderiza el tiempo restante del turno actual.
+  // void render_turn_timer(float time_remaining);
 
-  // Renderiza el intervalo de gracia post ataque.
-  void render_post_attack_grace_timer(float time_remaining);
+  // // Renderiza el intervalo de gracia post ataque.
+  // void render_post_attack_grace_timer(float time_remaining);
 
   // Setea un background al mundo
   void set_background(const std::string &path);
+
+  Worm &get_worm(uint8_t worm_id);
 };
 
 #endif

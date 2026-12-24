@@ -1,8 +1,9 @@
 #ifndef CLIENT_VIEW_H_
 #define CLIENT_VIEW_H_
 
-#include "view/client_camera.h"
-#include "view/client_worldview.h"
+#include "client_camera.h"
+#include "client_worldview.h"
+#include "client_interface_view.h"
 
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 480
@@ -11,7 +12,8 @@
 // la resource pool, el world_view, etc
 struct ClientView {
   explicit ClientView(const uint8_t& player_id) :
-      resource_pool(renderer), world_view(resource_pool, renderer, camera, player_id) {}
+      resource_pool(renderer), world_view(resource_pool, renderer, camera, player_id),
+      interface_view(resource_pool, renderer, camera) {}
 
   // Create main window: 640x480 dimensions centered, resizable, "Worms" title
   SDL2pp::Window window =
@@ -29,6 +31,8 @@ struct ClientView {
 
   // Creo el WorldView encargado de manejar el renderizado completo de la vista del juego
   WorldView world_view;
+
+  InterfaceView interface_view;
 };
 
 #endif

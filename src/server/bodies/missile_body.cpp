@@ -3,7 +3,7 @@
 
 MissileBody::MissileBody(const BodyBasicData& basic_data, uint8_t dir,
                          const BodyAdvData& adv_data, b2World* world) :
-    Explodable(basic_data, dir, adv_data, MISSILE, world) {}
+    Explodable(basic_data, dir, adv_data, MISSILE_BODY, world) {}
 
 void MissileBody::update() {
   if (check_boundaries()) {
@@ -26,7 +26,7 @@ void MissileBody::start_contact_with_missile(b2Fixture self_fixt) { explode(); }
 void MissileBody::start_contact_with_grenade(b2Fixture self_fixt) { explode(); }
 void MissileBody::start_contact_with_water(b2Fixture self_fixt) { explode(); }
 
-BODY_TYPES MissileBody::get_type() { return MISSILE; }
+BODY_TYPES MissileBody::get_type() { return MISSILE_BODY; }
 
 MissileBody::~MissileBody() {
   free(reinterpret_cast<UserData*>(body->GetUserData().pointer));

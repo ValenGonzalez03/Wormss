@@ -88,7 +88,7 @@ void Worm::render(int frame, int camera_x, int camera_y) {
 void Worm::render_worm_idle(int frame, int camera_x, int camera_y) {
   SDL_RendererFlip flip = choose_flip_direction();
 
-  auto walk_texture = resource_pool.get_worm_walking();
+  auto walk_texture = resource_pool.get_texture(WORM_WALKING);
   // std::cout << "LLEGO?" << std::endl;
   walk_texture.front()->SetAlphaMod(255);
   walk_texture.front()->SetBlendMode(SDL_BLENDMODE_BLEND);
@@ -102,7 +102,7 @@ void Worm::render_worm_idle(int frame, int camera_x, int camera_y) {
 void Worm::render_worm_running(int frame, int camera_x, int camera_y) {
   SDL_RendererFlip flip = choose_flip_direction();
 
-  auto walk_texture = resource_pool.get_worm_walking();
+  auto walk_texture = resource_pool.get_texture(WORM_WALKING);
   auto normalized_frame = frame / 40;
   auto frame_position = normalized_frame % walk_texture.size();
   walk_texture[frame_position]->SetBlendMode(SDL_BLENDMODE_BLEND);

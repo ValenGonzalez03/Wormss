@@ -3,18 +3,22 @@
 
 #include <SDL2pp/SDL2pp.hh>
 #include <string>
+#include <list>
+#include <memory>
 #include "../../common/game_state.h"
 
 struct GameState;
 class Worm;
 class Camera;
 class ResourcePool;
+class Weapon;
 
 class InterfaceView {
  private:
   ResourcePool &resource_pool;
   SDL2pp::Renderer &renderer;
   Camera &camera;
+  std::list<std::unique_ptr<Weapon>> weapons_list;
 
   // Muestra el estado del gusano
   std::string print_state(WormState state);

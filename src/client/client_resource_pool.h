@@ -21,7 +21,21 @@ struct texture_vals {
   }
 };
 
-enum BACKGROUND_COLOR { LIGHT_BLUE, YELLOW };
+#define SHORT_BEAM "short_beam"
+#define LONG_BEAM "long_beam"
+#define WORM_WALKING "worm_walking"
+#define WORM_JUMPING "worm_jumping"
+#define WORM_AIMING_BAZ "worm_aiming_baz"
+#define WORM_AIMING_BAT "worm_aiming_bat"
+#define WORM_ATTACKING_BAT "worm_attacking_bat"
+#define WORM_AIMING_GRN "worm_aiming_grn"
+#define MISSILE "missile"
+#define GRENADE_TX "grenade"
+#define BAZOOKA_ICON "bazooka_icon"
+#define BASEBALL_ICON "baseball_icon"
+#define GRENADE_ICON "grenade_icon"
+
+enum BACKGROUND_COLOR { LIGHT_BLUE, YELLOW, BLACK, UNKNOWN };
 
 class ResourcePool {
  private:
@@ -44,10 +58,6 @@ class ResourcePool {
   void add_texture_aiming(const std::string &texture_name, const std::string &image_path,
                           int width, int height, int amount_frames);
 
-  // Devuelve la textura guardada en el map de texturas
-  // relacionada con el texture_name
-  std::vector<SDL2pp::Texture *> get_texture(const std::string &texture_name) const;
-
   // Agrega la textura de short_beam al map de texturas
   void add_short_beam();
 
@@ -69,12 +79,20 @@ class ResourcePool {
   // Agrega la textura de los explodables al map de texturas
   void add_explodables_textures();
 
+  // Agrega los iconos de las armas al map de texturas
+  void add_weapon_icons();
+
  public:
   // Crea la Resource pool y le carga las texturas
   explicit ResourcePool(SDL2pp::Renderer &rend);  // NOLINT(runtime/references)
 
   // Inicializa la resource pool (carga las texturas)
   void initialize();
+
+  // Devuelve la textura guardada en el map de texturas
+  // relacionada con el texture_name
+  std::vector<SDL2pp::Texture *> get_texture(const std::string &texture_name) const;
+
 
   // Devuelve un ptr a la textura del short_beam
   std::vector<SDL2pp::Texture *> get_short_beam_texture() const;

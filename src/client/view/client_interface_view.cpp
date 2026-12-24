@@ -11,7 +11,11 @@
 
 InterfaceView::InterfaceView(ResourcePool &resource_pool, SDL2pp::Renderer &renderer,
                              Camera &camera) :
-    resource_pool(resource_pool), renderer(renderer), camera(camera) {}
+    resource_pool(resource_pool), renderer(renderer), camera(camera) {
+  weapons_list.emplace_back(std::make_unique<Bazooka>(WeaponType::BAZOOKA));
+  weapons_list.emplace_back(std::make_unique<Bat>(WeaponType::BAT));
+  weapons_list.emplace_back(std::make_unique<Grenade>(WeaponType::GRENADE));
+}
 
 
 void InterfaceView::render_charge_bar(const Worm &worm, float charge, float max_charge) {
@@ -48,13 +52,24 @@ void InterfaceView::render_weapon_grid() {
   const int top_margin = 12;
 
   renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-  for (int i = 0; i < 3; ++i) {
+  int i = 0;
+  for (auto it = weapons_list.begin(); it != weapons_list.end(); it++, i++) {
     const int x = left_margin + i * (box_size + box_gap);
     const SDL2pp::Rect box(x, top_margin, box_size, box_size);
-    renderer.SetDrawColor(SDL2pp::Color(30, 30, 30, 175));
+    renderer.SetDrawColor(SDL2pp::Color(0, 0, 0, 255));
     renderer.FillRect(box);
     renderer.SetDrawColor(SDL2pp::Color(185, 185, 185, 255));
     renderer.DrawRect(box);
+
+    auto icon_texture = it->get()->get_icon_texture(resource_pool);
+    icon_texture->SetAlphaMod(255);
+    int icon_width = icon_texture->GetWidth() + 4;
+    int icon_height = icon_texture->GetHeight() + 4;
+    renderer.Copy(
+        *icon_texture, SDL2pp::NullOpt,
+        SDL2pp::Rect(x + (box_size - icon_width) / 2,
+                     top_margin + (box_size - icon_height) / 2, icon_width, icon_height),
+        0.0, SDL2pp::NullOpt, SDL_FLIP_NONE);
   }
   renderer.SetDrawBlendMode(SDL_BLENDMODE_NONE);
 }

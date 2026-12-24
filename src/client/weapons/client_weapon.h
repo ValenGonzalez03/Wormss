@@ -18,6 +18,8 @@ class Weapon {
   virtual std::vector<SDL2pp::Texture *> get_attack_textures(
       const ResourcePool &pool) = 0;
 
+  virtual SDL2pp::Texture *get_icon_texture(const ResourcePool &pool) = 0;
+
   virtual texture_vals get_fixed_vals_aim(uint8_t worm_dir, texture_vals vals) = 0;
 
   virtual texture_vals get_fixed_vals_attack(uint8_t worm_dir, texture_vals vals) = 0;

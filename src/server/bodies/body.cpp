@@ -40,7 +40,7 @@ void Body::start_contact_with(Body* other, b2Fixture self_fixt) {
       start_contact_with_beam(self_fixt);
       break;
     }
-    case MISSILE: {
+    case MISSILE_BODY: {
       start_contact_with_missile(self_fixt);
       break;
     }

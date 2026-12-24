@@ -44,7 +44,7 @@ enum BODY_TYPES : uint8_t {
   WORM = 0,
   WATER = 1,
   BEAM = 2,
-  MISSILE = 3,
+  MISSILE_BODY = 3,
   GRENADE_BODY = 4
 };
 

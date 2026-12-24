@@ -12,6 +12,8 @@ class Grenade : public Weapon {
 
   std::vector<SDL2pp::Texture *> get_attack_textures(const ResourcePool &pool) override;
 
+  SDL2pp::Texture *get_icon_texture(const ResourcePool &pool) override;
+
   texture_vals get_fixed_vals_aim(uint8_t worm_dir, texture_vals vals) override;
 
   texture_vals get_fixed_vals_attack(uint8_t worm_dir, texture_vals vals) override;

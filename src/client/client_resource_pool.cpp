@@ -2,35 +2,19 @@
 #include "../common/game_constants.h"
 #include <utility>
 
-#define SHORT_BEAM "short_beam"
 #define SHORT_BEAM_PATH "/Images/Weapons/grds4.png"
-
-#define LONG_BEAM "long_beam"
 #define LONG_BEAM_PATH "/Images/Weapons/grdl4.png"
-
-#define WORM_WALKING "worm_walking"
 #define WORM_WALKING_PATH "/Images/Worms/wwalk2.png"
-
-#define WORM_JUMPING "worm_jumping"
 #define WORM_JUMPING_PATH "/Images/Worms/wjump.png"
-
-#define WORM_AIMING_BAZ "worm_aiming_baz"
 #define WORM_AIMING_BAZ_PATH "/Images/Worms/wbaz.png"
-
-#define WORM_AIMING_BAT "worm_aiming_bat"
 #define WORM_AIMING_BAT_PATH "/Images/Worms/wbsbaim.png"
-
-#define WORM_ATTACKING_BAT "worm_attacking_bat"
 #define WORM_ATTACKING_BAT_PATH "/Images/Worms/wbsbswn.png"
-
-#define WORM_AIMING_GRN "worm_aiming_grn"
 #define WORM_AIMING_GRN_PATH "/Images/Worms/wthrgrn.png"
-
-#define MISSILE "missile"
 #define MISSILE_PATH "/Images/Weapons/missile.png"
-
-#define GRENADE_TX "grenade"
 #define GRENADE_TX_PATH "/Images/Weapons/grenade.png"
+#define BAZOOKA_ICON_PATH "/Images/Weapon Icons/bazooka.1.png"
+#define BASEBALL_ICON_PATH "/Images/Weapon Icons/baseball.1.png"
+#define GRENADE_ICON_PATH "/Images/Weapon Icons/grenade.1.png"
 
 ResourcePool::ResourcePool(SDL2pp::Renderer &rend) : renderer(rend) {}
 
@@ -42,9 +26,8 @@ void ResourcePool::initialize() {
   add_worm_aiming();
   add_worm_attacking();
   add_explodables_textures();
+  add_weapon_icons();
   add_music(std::string(RESOURCES_PATH) + "/Sounds/music.wav");
-  // add_font("Vera20", "/Vera.ttf", 20);
-  // add_font("Vera12", "/Vera.ttf", 12);
 }
 
 void ResourcePool::add_texture(const std::string &texture_name,
@@ -60,7 +43,6 @@ void ResourcePool::add_texture(const std::string &texture_name,
     SDL2pp::Surface int_surface(0, src_rect.GetW(), src_rect.GetH(), 32, 0, 0, 0, 0);
     src_surface.BlitScaled(src_rect, int_surface, SDL2pp::NullOpt);
 
-    // if (!(offset_x == 0 && offset_y == 0 && offset_width == 0 && offset_height == 0)) {
     textures_not_centered = static_cast<int>(textures_not_centered);
 
     SDL2pp::Rect dst_rect(offset_x - textures_not_centered * (i / 3), offset_y,
@@ -75,6 +57,10 @@ void ResourcePool::add_texture(const std::string &texture_name,
       color_key = SDL_MapRGB(dst_surface.Get()->format, 128, 128, 192);
     else if (back_color == YELLOW)
       color_key = SDL_MapRGB(dst_surface.Get()->format, 192, 192, 128);
+    else if (back_color == BLACK)
+      color_key = SDL_MapRGB(dst_surface.Get()->format, 0, 0, 0);
+    else
+      std::cerr << "Invalid background color specified." << std::endl;
 
     SDL2pp::Texture *texture(
         new SDL2pp::Texture(renderer, dst_surface.SetColorKey(true, color_key)));
@@ -141,6 +127,12 @@ void ResourcePool::add_explodables_textures() {
               false);
 }
 
+void ResourcePool::add_weapon_icons() {
+  add_texture(BAZOOKA_ICON, BAZOOKA_ICON_PATH, 32, 32, 1, LIGHT_BLUE);
+  add_texture(BASEBALL_ICON, BASEBALL_ICON_PATH, 32, 32, 1, LIGHT_BLUE);
+  add_texture(GRENADE_ICON, GRENADE_ICON_PATH, 32, 32, 1, LIGHT_BLUE);
+}
+
 // ============================================================================================== //
 // ============================================================================================== //
 
@@ -156,55 +148,55 @@ std::shared_ptr<SDL2pp::Texture> ResourcePool::get_background() const {
   }
 }
 
-std::vector<SDL2pp::Texture *> ResourcePool::get_short_beam_texture() const {
-  return get_texture(SHORT_BEAM);
-}
+// std::vector<SDL2pp::Texture *> ResourcePool::get_short_beam_texture() const {
+//   return get_texture(SHORT_BEAM);
+// }
 
-std::vector<SDL2pp::Texture *> ResourcePool::get_long_beam_texture() const {
-  return get_texture(LONG_BEAM);
-}
+// std::vector<SDL2pp::Texture *> ResourcePool::get_long_beam_texture() const {
+//   return get_texture(LONG_BEAM);
+// }
 
-std::vector<SDL2pp::Texture *> ResourcePool::get_worm_walking() const {
-  return get_texture(WORM_WALKING);
-}
+// std::vector<SDL2pp::Texture *> ResourcePool::get_worm_walking() const {
+//   return get_texture(WORM_WALKING);
+// }
 
-std::vector<SDL2pp::Texture *> ResourcePool::get_worm_jumping() const {
-  return get_texture(WORM_JUMPING);
-}
+// std::vector<SDL2pp::Texture *> ResourcePool::get_worm_jumping() const {
+//   return get_texture(WORM_JUMPING);
+// }
 
-std::vector<SDL2pp::Texture *> ResourcePool::get_worm_aiming(WeaponType type) const {
-  switch (type) {
-    case BAZOOKA:
-      return get_texture(WORM_AIMING_BAZ);
-    case BAT:
-      return get_texture(WORM_AIMING_BAT);
-    case GRENADE:
-      return get_texture(WORM_AIMING_GRN);
-    default:
-      throw std::runtime_error("Invalid weapon type for aiming texture");
-      break;
-  }
-}
+// std::vector<SDL2pp::Texture *> ResourcePool::get_worm_aiming(WeaponType type) const {
+//   switch (type) {
+//     case BAZOOKA:
+//       return get_texture(WORM_AIMING_BAZ);
+//     case BAT:
+//       return get_texture(WORM_AIMING_BAT);
+//     case GRENADE:
+//       return get_texture(WORM_AIMING_GRN);
+//     default:
+//       throw std::runtime_error("Invalid weapon type for aiming texture");
+//       break;
+//   }
+// }
 
-std::vector<SDL2pp::Texture *> ResourcePool::get_worm_attacking(WeaponType type) const {
-  switch (type) {
-    case BAZOOKA:
-      return get_texture(WORM_AIMING_BAZ);
-    case BAT:
-      return get_texture(WORM_ATTACKING_BAT);
-    default:
-      throw std::runtime_error("Invalid weapon type for aiming texture");
-      break;
-  }
-}
+// std::vector<SDL2pp::Texture *> ResourcePool::get_worm_attacking(WeaponType type) const {
+//   switch (type) {
+//     case BAZOOKA:
+//       return get_texture(WORM_AIMING_BAZ);
+//     case BAT:
+//       return get_texture(WORM_ATTACKING_BAT);
+//     default:
+//       throw std::runtime_error("Invalid weapon type for aiming texture");
+//       break;
+//   }
+// }
 
-std::vector<SDL2pp::Texture *> ResourcePool::get_missile_texture() const {
-  return get_texture(MISSILE);
-}
+// std::vector<SDL2pp::Texture *> ResourcePool::get_missile_texture() const {
+//   return get_texture(MISSILE);
+// }
 
-std::vector<SDL2pp::Texture *> ResourcePool::get_grenade_texture() const {
-  return get_texture(GRENADE_TX);
-}
+// std::vector<SDL2pp::Texture *> ResourcePool::get_grenade_texture() const {
+//   return get_texture(GRENADE_TX);
+// }
 // ============================================================================================== //
 // ============================================================================================== //
 

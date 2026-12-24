@@ -245,41 +245,41 @@ void WorldView::render_water() {
 void WorldView::render_text(const WormData &worm_data, const GameState &game_state) {
   SDL2pp::Font font(RESOURCES_PATH "/Vera.ttf", 12);
 
-  std::string text = "Pos x: " + std::to_string(worm_data.pos_x) +
-                     ", Pos y: " + std::to_string(worm_data.pos_y - WORM_HEIGHT) +
-                     ", state: " + (print_state(worm_data.state)) +
-                     ", weapon: " + (print_weapon_selected(worm_data.current_weapon));
+  const std::string direction = worm_data.direction == LEFT ? "left" : "right";
+  const std::vector<std::string> lines = {
+      "Pos x: " + std::to_string(worm_data.pos_x),
+      "Pos y: " + std::to_string(worm_data.pos_y - WORM_HEIGHT),
+      "State: " + print_state(worm_data.state),
+      "Weapon: " + print_weapon_selected(worm_data.current_weapon),
+      "Direction: " + direction,
+      "Worm id: " + std::to_string(worm_data.id),
+      "Player id: " + std::to_string(game_state.current_turn_player_id),
+      "Time: " + std::to_string(game_state.turn_time_remaining) + "s",
+      "Post-attack grace: " + std::to_string(game_state.post_attack_grace_remaining) +
+          "s"};
 
-  SDL2pp::Texture text_sprite(
-      renderer, (font).RenderText_Blended(text, SDL_Color{255, 255, 255, 255}));
+  const int margin = 12;
+  const int line_spacing = 8;
+  int y = margin;
 
-  renderer.Copy(text_sprite, SDL2pp::NullOpt,
-                SDL2pp::Rect(0, 0, text_sprite.GetWidth(), text_sprite.GetHeight()));
+  int padding = 2;
 
+  renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+  for (const auto &line : lines) {
+    SDL2pp::Texture text_texture(
+        renderer, font.RenderText_Blended(line, SDL_Color{255, 255, 255, 255}));
+    const int x = renderer.GetOutputWidth() - text_texture.GetWidth() - margin;
 
-  std::string dir = (worm_data.direction == LEFT ? "left" : "right");
-  std::string text_2 = "direction: " + dir + ", worm_id: " + std::to_string(worm_data.id);
+    const int box_width = text_texture.GetWidth() + padding * 2;
+    const int box_height = text_texture.GetHeight() + padding * 2;
+    const SDL2pp::Rect box(x - padding, y - padding, box_width, box_height);
+    renderer.SetDrawColor(SDL2pp::Color(25, 25, 25, 150));
+    renderer.FillRect(box);
 
-  SDL2pp::Texture text_sprite_2(
-      renderer, (font).RenderText_Blended(text_2, SDL_Color{255, 255, 255, 255}));
-
-  renderer.Copy(text_sprite_2, SDL2pp::NullOpt,
-                SDL2pp::Rect(0, text_sprite.GetHeight(), text_sprite_2.GetWidth(),
-                             text_sprite_2.GetHeight()));
-
-  std::string turn_text = ", player_id " +
-                          std::to_string(game_state.current_turn_player_id) +
-                          ", time: " + std::to_string(game_state.turn_time_remaining) +
-                          "s"
-                          ", attk_grace: " +
-                          std::to_string(game_state.post_attack_grace_remaining) + "s";
-
-  SDL2pp::Texture turn_text_sprite(
-      renderer, (font).RenderText_Blended(turn_text, SDL_Color{255, 255, 255, 255}));
-
-  renderer.Copy(turn_text_sprite, SDL2pp::NullOpt,
-                SDL2pp::Rect(text_sprite_2.GetWidth() + 2, turn_text_sprite.GetHeight(),
-                             turn_text_sprite.GetWidth(), turn_text_sprite.GetHeight()));
+    renderer.Copy(text_texture, SDL2pp::NullOpt,
+                  SDL2pp::Rect(x, y, text_texture.GetWidth(), text_texture.GetHeight()));
+    y += text_texture.GetHeight() + line_spacing;
+  }
 }
 
 void WorldView::render_final_text(PlayerFinalStatus status) {
@@ -356,6 +356,24 @@ void WorldView::render_charge_bar(uint8_t worm_id, float charge, float max_charg
   // Borde blanco
   renderer.SetDrawColor(SDL2pp::Color(255, 255, 255, 255));
   renderer.DrawRect(SDL2pp::Rect(bar_x, bar_y, BAR_WIDTH, BAR_HEIGHT));
+}
+
+void WorldView::render_weapon_grid() {
+  const int box_size = 48;
+  const int box_gap = 8;
+  const int left_margin = 12;
+  const int top_margin = 12;
+
+  renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+  for (int i = 0; i < 3; ++i) {
+    const int x = left_margin + i * (box_size + box_gap);
+    const SDL2pp::Rect box(x, top_margin, box_size, box_size);
+    renderer.SetDrawColor(SDL2pp::Color(30, 30, 30, 175));
+    renderer.FillRect(box);
+    renderer.SetDrawColor(SDL2pp::Color(185, 185, 185, 255));
+    renderer.DrawRect(box);
+  }
+  renderer.SetDrawBlendMode(SDL_BLENDMODE_NONE);
 }
 
 void WorldView::render_turn_timer(float time_remaining) {

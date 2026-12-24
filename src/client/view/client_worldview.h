@@ -81,6 +81,9 @@ class WorldView {
   // Renderiza la barra de carga del ataque del gusano en pantalla.
   void render_charge_bar(uint8_t worm_id, float charge, float max_charge);
 
+  // Renderiza las cajas vacías de la grilla de armas.
+  void render_weapon_grid();
+
   // Renderiza el tiempo restante del turno actual.
   void render_turn_timer(float time_remaining);
 

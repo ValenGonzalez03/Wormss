@@ -200,8 +200,10 @@ bool Client::execute_frame() {
   // ---------------------------------------------------------------------------
   view.renderer.Clear();
   view.world_view.render(frame_ticks);
-  view.world_view.render_text(game_state.get_worms()[game_state.current_turn_worm_id],
-                              game_state);
+  if (std::getenv("DEBUG") != NULL) {
+    view.world_view.render_text(game_state.get_worms()[player_id], game_state);
+  }
+  view.world_view.render_weapon_grid();
   if (is_charging_attack && game_state.current_turn_player_id == player_id) {
     view.world_view.render_charge_bar(game_state.current_turn_worm_id, charge_power,
                                       MAX_CHARGE);

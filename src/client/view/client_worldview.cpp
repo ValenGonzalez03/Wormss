@@ -358,47 +358,56 @@ void WorldView::render_charge_bar(uint8_t worm_id, float charge, float max_charg
   renderer.DrawRect(SDL2pp::Rect(bar_x, bar_y, BAR_WIDTH, BAR_HEIGHT));
 }
 
-void WorldView::render_turn_timer(float time_remaining,
-                                  float post_attack_grace_remaining) {
-  SDL2pp::Font font_time_remaining(RESOURCES_PATH "/Vera.ttf", 16);
-  SDL2pp::Font font_post_attack_grace(RESOURCES_PATH "/Vera.ttf", 12);
+void WorldView::render_turn_timer(float time_remaining) {
+  SDL2pp::Font font(RESOURCES_PATH "/Vera.ttf", 16);
   std::ostringstream timer_text;
   timer_text << std::fixed << std::setprecision(2) << time_remaining << " s";
-  std::ostringstream grace_text;
-  grace_text << std::fixed << std::setprecision(2)
-             << (post_attack_grace_remaining > 0.0f ? post_attack_grace_remaining : 0.0f)
-             << " s";
 
   SDL2pp::Texture text_texture(
-      renderer, font_time_remaining.RenderText_Blended(timer_text.str(),
-                                                       SDL_Color{255, 255, 255, 255}));
-  SDL2pp::Texture grace_texture(
-      renderer, font_post_attack_grace.RenderText_Blended(grace_text.str(),
-                                                          SDL_Color{190, 190, 190, 255}));
+      renderer, font.RenderText_Blended(timer_text.str(), SDL_Color{255, 255, 255, 255}));
 
   const int padding = 8;
   const int margin = 12;
   const int box_width = text_texture.GetWidth() + padding * 2;
   const int box_height = text_texture.GetHeight() + padding * 2;
-  const int grace_box_width = grace_texture.GetWidth() + padding * 2;
-  const int grace_box_height = grace_texture.GetHeight() + padding * 2;
   const int x = margin;
   const int y = renderer.GetOutputHeight() - box_height - margin;
   const SDL2pp::Rect box(x, y, box_width, box_height);
-  const int grace_y = y - grace_box_height - 4;
-  const SDL2pp::Rect grace_box(x, grace_y, grace_box_width, grace_box_height);
 
   renderer.SetDrawColor(SDL2pp::Color(25, 25, 25, 230));
   renderer.FillRect(box);
   renderer.SetDrawColor(SDL2pp::Color(145, 145, 145, 255));
   renderer.DrawRect(box);
+  renderer.Copy(text_texture, SDL2pp::NullOpt,
+                SDL2pp::Rect(x + padding, y + padding, text_texture.GetWidth(),
+                             text_texture.GetHeight()));
+}
+
+void WorldView::render_post_attack_grace_timer(float time_remaining) {
+  SDL2pp::Font font(RESOURCES_PATH "/Vera.ttf", 12);
+  SDL2pp::Font turn_timer_font(RESOURCES_PATH "/Vera.ttf", 16);
+  std::ostringstream timer_text;
+  timer_text << std::fixed << std::setprecision(2)
+             << (time_remaining > 0.0f ? time_remaining : 0.0f) << " s";
+
+  SDL2pp::Texture text_texture(
+      renderer, font.RenderText_Blended(timer_text.str(), SDL_Color{190, 190, 190, 255}));
+
+  const int padding = 8;
+  const int margin = 12;
+  const int gap = 4;
+  const int box_width = text_texture.GetWidth() + padding * 2;
+  const int box_height = text_texture.GetHeight() + padding * 2;
+  const int x = margin;
+  const int turn_timer_box_height = turn_timer_font.GetHeight() + padding * 2;
+  const int turn_timer_y = renderer.GetOutputHeight() - turn_timer_box_height - margin;
+  const int y = turn_timer_y - box_height - gap;
+  const SDL2pp::Rect box(x, y, box_width, box_height);
+
   renderer.SetDrawColor(SDL2pp::Color(25, 25, 25, 230));
-  renderer.FillRect(grace_box);
+  renderer.FillRect(box);
   renderer.SetDrawColor(SDL2pp::Color(145, 145, 145, 255));
-  renderer.DrawRect(grace_box);
-  renderer.Copy(grace_texture, SDL2pp::NullOpt,
-                SDL2pp::Rect(x + padding, grace_y + padding, grace_texture.GetWidth(),
-                             grace_texture.GetHeight()));
+  renderer.DrawRect(box);
   renderer.Copy(text_texture, SDL2pp::NullOpt,
                 SDL2pp::Rect(x + padding, y + padding, text_texture.GetWidth(),
                              text_texture.GetHeight()));

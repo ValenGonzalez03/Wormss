@@ -206,8 +206,8 @@ bool Client::execute_frame() {
     view.world_view.render_charge_bar(game_state.current_turn_worm_id, charge_power,
                                       MAX_CHARGE);
   }
-  view.world_view.render_turn_timer(game_state.turn_time_remaining,
-                                    game_state.post_attack_grace_remaining);
+  view.world_view.render_turn_timer(game_state.turn_time_remaining);
+  view.world_view.render_post_attack_grace_timer(game_state.post_attack_grace_remaining);
   // std::cout << charge_power  << " y " << is_charging_attack << std::endl;
 
   // Show rendered frame

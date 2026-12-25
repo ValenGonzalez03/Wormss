@@ -48,6 +48,8 @@ class Client {
   // Recibe el estado final del juego y lo renderiza en pantalla.
   void manage_end_of_game();
 
+  InterfaceState make_interface_state(const GameState &game_state);
+
   // Ejecuta un evento y devuelve true si se quiere cerrar el juego o false en caso contrario
   bool execute_event(SDL_Event &event);  // NOLINT(runtime/references)
 
@@ -83,9 +85,6 @@ class Client {
 
   // Maneja el evento de cambio de arma
   void handle_change_weapon(uint8_t weapon_type);
-
-  // Muestra el estado del gusano
-  std::string print_state(WormState state);
 
  public:
   explicit Client(ClientProtocol &&prot, uint8_t player_id);

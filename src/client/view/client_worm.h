@@ -77,6 +77,7 @@ class Worm {
   int get_width() const;
   int get_height() const;
   uint32_t get_health() const;
+  Weapon *get_weapon() const;
   bool is_dead() const;
   void set_dead();
 

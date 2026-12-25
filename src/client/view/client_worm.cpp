@@ -208,6 +208,7 @@ int Worm::get_pos_y() const { return pos_y; }
 int Worm::get_width() const { return width; }
 int Worm::get_height() const { return height; }
 uint32_t Worm::get_health() const { return health; }
+Weapon *Worm::get_weapon() const { return weapon; }
 bool Worm::is_dead() const { return dead; }
 void Worm::set_dead() { dead = true; }
 

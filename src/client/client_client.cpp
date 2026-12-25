@@ -2,6 +2,7 @@
 
 #include <list>
 #include <algorithm>
+#include <cstdlib>
 #include <utility>
 
 #include "../common/commands/create_game.h"
@@ -50,6 +51,10 @@ int Client::run() {
 
     // Initialize SDL_ttf library
     SDLTTF ttf;
+    struct FontCacheCleanup {
+      InterfaceView &interface_view;
+      ~FontCacheCleanup() { interface_view.clear_font_cache(); }
+    } font_cache_cleanup{view.interface_view};
 
     // Initialize SDLMIXER library
     SDLMixer mixer;
@@ -201,19 +206,8 @@ bool Client::execute_frame() {
   // ---------------------------------------------------------------------------
   view.renderer.Clear();
   view.world_view.render(frame_ticks);
-  if (std::getenv("DEBUG") != NULL) {
-    view.interface_view.render_text(game_state.get_worms()[player_id], game_state);
-  }
-  view.interface_view.render_weapon_grid();
-  if (is_charging_attack && game_state.current_turn_player_id == player_id) {
-    view.interface_view.render_charge_bar(
-        view.world_view.get_worm(game_state.current_turn_worm_id), charge_power,
-        MAX_CHARGE);
-  }
-  view.interface_view.render_post_attack_grace_timer(
-      game_state.post_attack_grace_remaining);
-  view.interface_view.render_turn_timer(game_state.turn_time_remaining);
-  // std::cout << charge_power  << " y " << is_charging_attack << std::endl;
+  const InterfaceState interface_state = make_interface_state(game_state);
+  view.interface_view.render(interface_state);
 
   // Show rendered frame
   view.renderer.Present();
@@ -223,6 +217,40 @@ bool Client::execute_frame() {
 
 
   return false;
+}
+
+InterfaceState Client::make_interface_state(const GameState &game_state) {
+  InterfaceState state;
+  state.turn_time_remaining = game_state.turn_time_remaining;
+  state.post_attack_grace_remaining = game_state.post_attack_grace_remaining;
+  state.is_players_turn = game_state.current_turn_player_id == player_id;
+
+  const auto worm_it = game_state.worms_list.find(game_state.current_turn_worm_id);
+  if (worm_it == game_state.worms_list.end()) {
+    return state;
+  }
+
+  const WormData &worm_data = worm_it->second;
+  state.current_weapon = worm_data.current_weapon;
+
+  if (std::getenv("DEBUG") != nullptr) {
+    state.debug = InterfaceDebugState{worm_data.pos_x,
+                                      worm_data.pos_y,
+                                      worm_data.state,
+                                      worm_data.current_weapon,
+                                      worm_data.direction,
+                                      worm_data.id,
+                                      game_state.current_turn_player_id};
+  }
+
+  if (is_charging_attack && state.is_players_turn) {
+    const Worm &worm = view.world_view.get_worm(game_state.current_turn_worm_id);
+    state.charge_bar =
+        ChargeBarState{worm.get_pos_x() + worm.get_width() / 2 - view.camera.get_x(),
+                       worm.get_pos_y() - view.camera.get_y(), charge_power / MAX_CHARGE};
+  }
+
+  return state;
 }
 
 bool Client::execute_event(SDL_Event &event) {

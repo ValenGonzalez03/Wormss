@@ -13,7 +13,7 @@
 struct ClientView {
   explicit ClientView(const uint8_t& player_id) :
       resource_pool(renderer), world_view(resource_pool, renderer, camera, player_id),
-      interface_view(resource_pool, renderer, camera) {}
+      interface_view(resource_pool, renderer) {}
 
   // Create main window: 640x480 dimensions centered, resizable, "Worms" title
   SDL2pp::Window window =

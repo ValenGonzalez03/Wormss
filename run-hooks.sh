@@ -25,13 +25,33 @@ run_clang_format() {
   ./clang-format-all "$path"
 }
 
+# Ejecutar todos los hooks en orden y detenerse ante el primer error.
+run_all_hooks() {
+  local path=$1
+
+  echo "==> clang-format: $path"
+  run_clang_format "$path" || return $?
+
+  echo "==> cpplint: $path"
+  run_cpplint "$path" || return $?
+
+  echo "==> cppcheck: $path"
+  run_cppcheck "$path"
+}
+
 # Mostrar ayuda
 show_help() {
-  echo "Uso: $0 [hook] [path]"
+  echo "Uso: $0 <hook|alias> <path>"
   echo "Hooks disponibles:"
-  echo "  cpplint       Ejecuta cpplint en el path especificado"
-  echo "  cppcheck      Ejecuta cppcheck en el path especificado"
-  echo "  clang-format  Ejecuta clang-format en el path especificado"
+  echo "  all <dir>          Ejecuta clang-format, cpplint y cppcheck en ese orden"
+  echo "  clang-format <dir> Ejecuta clang-format"
+  echo "  cpplint <path>     Ejecuta cpplint"
+  echo "  cppcheck <path>   Ejecuta cppcheck"
+  echo "Aliases:"
+  echo "  fmt   = clang-format"
+  echo "  lint  = cpplint"
+  echo "  check = cppcheck"
+  echo "Nota: all y clang-format requieren un directorio."
 }
 
 # Validar argumentos
@@ -44,13 +64,16 @@ hook=$1
 path=$2
 
 case $hook in
-  cpplint)
+  all)
+    run_all_hooks "$path"
+    ;;
+  cpplint|lint)
     run_cpplint "$path"
     ;;
-  cppcheck)
+  cppcheck|check)
     run_cppcheck "$path"
     ;;
-  clang-format)
+  clang-format|fmt)
     run_clang_format "$path"
     ;;
   *)

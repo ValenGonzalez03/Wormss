@@ -2,6 +2,7 @@
 #define SERVER_WORLD_H
 
 #include "../../common/game_constants.h"
+#include "../game/game_config.h"
 #include "contact_listener.h"
 #include "server_explosion.h"
 #include "box2d/box2d.h"
@@ -14,7 +15,6 @@
 class Body;
 class BeamBody;
 class Explodable;
-class GameConfig;
 class GrenadeBody;
 class MissileBody;
 class WaterBody;
@@ -22,6 +22,7 @@ class WormBody;
 
 class World {
  private:
+  GameConfig game_config;
   std::shared_ptr<b2World> world;
   std::list<WormBody*> worms;
   std::list<BeamBody*> beams;
@@ -44,11 +45,11 @@ class World {
 
  public:
   World();
+  World(const World& other, const GameConfig& config);
 
   // Recibe todos los atributos necesarios para crear un gusano y lo agrega al mundo.
   WormBody* create_worm(const uint8_t worm_id, const uint8_t player_id,
-                        const float spawn_x, const float spawn_y,
-                        const GameConfig& config);
+                        const float spawn_x, const float spawn_y);
 
   // Recibe todos los atributos necesarios para crear una viga y la agrega al mundo.
   BeamBody* create_beam(float pos_x, float pos_y, float angle, float length);
@@ -105,6 +106,8 @@ class World {
 
   // Devuelve el número de explodables en el mundo.
   int get_explodables_number();
+
+  Explosion make_explosion(float pos_x, float pos_y, float charge_intensity) const;
 
   std::string get_name() const { return this->name; }
 

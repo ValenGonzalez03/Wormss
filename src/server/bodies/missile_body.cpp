@@ -2,8 +2,9 @@
 #include "../../common/game_constants.h"
 
 MissileBody::MissileBody(const BodyBasicData& basic_data, uint8_t dir,
-                         const BodyAdvData& adv_data, b2World* world) :
-    Explodable(basic_data, dir, adv_data, MISSILE_BODY, world) {}
+                         const BodyAdvData& adv_data, const GameConfig& game_config,
+                         b2World* world) :
+    Explodable(basic_data, dir, adv_data, MISSILE_BODY, game_config, world) {}
 
 void MissileBody::update() {
   if (check_boundaries()) {
@@ -13,7 +14,7 @@ void MissileBody::update() {
 
 Explosion MissileBody::intialize_explosion(float pos_x, float pos_y,
                                            float charge_intensity) {
-  return Explosion(pos_x, pos_y, EXPLOSION_RADIUS, charge_intensity);
+  return Explosion(pos_x, pos_y, charge_intensity, explosion_config);
 }
 
 bool MissileBody::has_exceeded_width_limit() { return get_pos_x() < 0; }

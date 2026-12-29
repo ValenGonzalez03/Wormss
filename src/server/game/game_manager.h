@@ -16,10 +16,6 @@ class GameConfig;
 class ServerSender;
 class World;
 
-#define MAX_PLAYERS 2
-#define MS_PER_UPDATE 10
-// #define RATE 0.01
-
 class GameManager : public Thread {
  private:
   uint8_t id;

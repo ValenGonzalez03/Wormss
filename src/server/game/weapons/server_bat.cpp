@@ -10,7 +10,7 @@ void ServerBat::attack(World& world, float charge_intensity, int& proj_id_counte
   float aim_angle = worm->get_aiming_angle();
   uint8_t worm_dir = worm->get_direction();
   float bat_end_x = (worm_dir == RIGHT ? 1 : -1) * cosf(aim_angle);
-  b2Vec2 bat_end_pos = worm_pos + (BAT_LENGTH * b2Vec2(bat_end_x, sinf(aim_angle)));
+  b2Vec2 bat_end_pos = worm_pos + (config.length * b2Vec2(bat_end_x, sinf(aim_angle)));
 
   world.ray_cast(current_bat_callback.get(), worm_pos, bat_end_pos);
 
@@ -21,7 +21,7 @@ void ServerBat::apply_attack_to_all_bodies() {
   auto hit_bodies = current_bat_callback->get_hit_bodies();
   for (const auto& hit_info : hit_bodies) {
     Body* body = hit_info.body_affected;
-    body->apply_impulse(BAT_POWER * hit_info.hit_direction, hit_info.hit_point);
-    body->take_damage(BAT_DAMAGE);
+    body->apply_impulse(config.launch_power * hit_info.hit_direction, hit_info.hit_point);
+    body->take_damage(static_cast<int>(config.damage));
   }
 }

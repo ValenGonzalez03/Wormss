@@ -2,8 +2,10 @@
 #include "../../common/game_constants.h"
 
 GrenadeBody::GrenadeBody(const BodyBasicData& basic_data, uint8_t dir,
-                         const BodyAdvData& adv_data, b2World* world) :
-    Explodable(basic_data, dir, adv_data, GRENADE_BODY, world) {}
+                         const BodyAdvData& adv_data, const GameConfig& game_config,
+                         b2World* world) :
+    Explodable(basic_data, dir, adv_data, GRENADE_BODY, game_config, world),
+    grenade_config(game_config.grenade), fps(game_config.simulation.fps) {}
 
 void GrenadeBody::update() {
   if (check_boundaries()) {
@@ -11,7 +13,7 @@ void GrenadeBody::update() {
   }
 
   if (started_countdown) {
-    if (frames_counted >= TIME_DETONATION) {
+    if (frames_counted >= grenade_config.seconds_to_detonation * fps) {
       explode();
     } else {
       frames_counted++;
@@ -23,7 +25,7 @@ void GrenadeBody::update() {
 
 Explosion GrenadeBody::intialize_explosion(float pos_x, float pos_y,
                                            float charge_intensity) {
-  return Explosion(pos_x, pos_y, EXPLOSION_RADIUS, GRENADE_INTENSITY);
+  return Explosion(pos_x, pos_y, grenade_config.intensity, explosion_config);
 }
 
 void GrenadeBody::check_grenade_in_movement() {

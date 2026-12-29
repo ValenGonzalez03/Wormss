@@ -3,6 +3,7 @@
 
 #include "body.h"
 #include "../game/weapons/server_weapon.h"
+#include "../game/game_config.h"
 #include "../../common/game_constants.h"
 
 #include <memory>
@@ -14,7 +15,8 @@ class WormBody : public Body {
   // Atributos fijos del gusano
   uint8_t player_id;
   int32_t health;
-  float vel;
+  WormConfig worm_config;
+  BatConfig bat_config;
   float jump_vel_forward = 5;
   float jump_vel_backward = 5;
 
@@ -63,7 +65,7 @@ class WormBody : public Body {
   // explicit WormBody(b2World* world, float pos_x, float pos_y, uint8_t id);
 
   explicit WormBody(const BodyBasicData& basic_data, const BodyAdvData& adv_data,
-                    uint8_t player_id, int32_t health, float vel, b2World* world);
+                    uint8_t player_id, const GameConfig& game_config, b2World* world);
 
   void update(float dt);
 

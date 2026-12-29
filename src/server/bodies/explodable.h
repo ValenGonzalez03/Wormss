@@ -3,17 +3,25 @@
 
 #include "body.h"
 #include "../world/server_explosion.h"
+#include "../game/game_config.h"
 
 class Explodable : public Body {
  private:
   uint8_t direction;
+
+ protected:
+  ExplodableConfig explodable_config;
+  ExplosionConfig explosion_config;
+
+ private:
   float charge_intensity = 0.0f;
   bool m_contacting = false;
   bool exploded = false;
 
  public:
   explicit Explodable(const BodyBasicData& basic_data, uint8_t direction,
-                      const BodyAdvData& adv_data, BODY_TYPES type, b2World* world);
+                      const BodyAdvData& adv_data, BODY_TYPES type,
+                      const GameConfig& game_config, b2World* world);
 
   void apply_initial_impulse(float intial_force, float shooting_angle);
 

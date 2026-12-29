@@ -2,6 +2,7 @@
 #include "../../common/constant_rate_loop.h"
 #include "../../common/game_state.h"
 #include "../comm/server_sender_thread.h"
+#include "game_config.h"
 
 #include <iostream>
 #include <memory>
@@ -12,7 +13,7 @@
 
 GameManager::GameManager(const uint8_t &id, const World &world,
                          const GameConfig &game_config) :
-    id(id), commands(QUEUE_MAX_SIZE), config(game_config), game(world) {}
+    id(id), commands(QUEUE_MAX_SIZE), config(game_config), game(world, game_config) {}
 
 void GameManager::add_player(ServerSender &sender, const uint8_t &player_id) {
   broadcaster.add_queue(&sender.get_queue(), player_id);
@@ -26,7 +27,7 @@ void GameManager::delete_player(const uint8_t &player_id) {
 }
 
 void GameManager::initialize_game() {
-  game.charge_world(config);
+  game.charge_world();
   push_game_state();
 }
 
@@ -39,9 +40,7 @@ void GameManager::run() {
 
     started = true;
 
-    auto start_turn_time = std::chrono::steady_clock::now();
-
-    ConstantRateLoop rate_loop(std::chrono::duration<float>(static_cast<float>(1 / FPS)),
+    ConstantRateLoop rate_loop(std::chrono::duration<float>(1.0f / config.simulation.fps),
                                [this] { return execute_frame(); });
     rate_loop.loop();
 

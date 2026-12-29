@@ -6,10 +6,10 @@
 #include "explosion_callback.h"
 #include "../world/server_world.h"
 
-#define BLAST_POWER 20.0f
 
-Explosion::Explosion(float pos_x, float pos_y, float radius, float charge_intensity) :
-    pos_x(pos_x), pos_y(pos_y), radius(radius), charge_intensity(charge_intensity),
+Explosion::Explosion(float pos_x, float pos_y, float charge_intensity,
+                     ExplosionConfig config) :
+    pos_x(pos_x), pos_y(pos_y), charge_intensity(charge_intensity), config(config),
     fraction_rays(NUM_RAYS, 1) {}
 
 void Explosion::update() { time_since_explosion_started += 1.0f; }
@@ -31,8 +31,7 @@ void Explosion::apply_explosion(World* world) {
   for (int i = 0; i < NUM_RAYS; i++) {
     float angle_rad = (i / static_cast<float>(NUM_RAYS)) * 2.0f * b2_pi;
     b2Vec2 center(pos_x, pos_y);
-    b2Vec2 ray_dir(EXPLOSION_RADIUS * sinf(angle_rad),
-                   EXPLOSION_RADIUS * cosf(angle_rad));
+    b2Vec2 ray_dir(config.radius * sinf(angle_rad), config.radius * cosf(angle_rad));
     b2Vec2 ray_end = center + ray_dir;
 
     ExplosionCallback callback(i, *this);
@@ -55,19 +54,18 @@ void Explosion::apply_impulse_to_bodies() {
 void Explosion::apply_explosion_impulse(Body* body, BodyExplosionInfo explosion_info,
                                         float charge_intensity) {
   float explotion_intensity = 1 - explosion_info.fraction_force;
-  float impulse_mag = charge_intensity * explotion_intensity * BLAST_POWER;
+  float impulse_mag = charge_intensity * explotion_intensity * config.launch_power;
   body->apply_impulse(impulse_mag * explosion_info.impulse_dir,
                       explosion_info.apply_point);
 }
 
 void Explosion::apply_explosion_damage(Body* body, float explotion_intensity) {
-  int damage =
-      static_cast<int>(BLAST_POWER * explotion_intensity * EXPLOSION_DAMAGE_MULTIPLIER);
+  int damage = static_cast<int>(config.blast_power * explotion_intensity);
   body->take_damage(damage);
 }
 
 b2Vec2 Explosion::get_center() { return b2Vec2(pos_x, pos_y); }
 
-float Explosion::get_radius() { return radius; }
+float Explosion::get_radius() { return config.radius; }
 
 std::vector<float> Explosion::get_fraction_rays() { return fraction_rays; }

@@ -13,9 +13,6 @@
 class GameConfig;
 struct GameState;
 
-#define FPS 60.0
-
-
 class Game {
  private:
   World world;
@@ -24,7 +21,10 @@ class Game {
   std::map<uint8_t, Player> players = {};
   Player *winner = nullptr;
   TurnManager turn_manager;
+  SimulationConfig simulation_config;
   std::chrono::steady_clock::time_point last_tick = std::chrono::steady_clock::now();
+  const int32 VEL_ITERATIONS = 6;
+  const int32 POS_ITERATIONS = 2;
 
   void update_players(float dt);
 
@@ -35,11 +35,11 @@ class Game {
   void check_game_finished();
 
  public:
-  explicit Game(const World &world);
+  explicit Game(const World &world, const GameConfig &config);
 
   // Recibe un GameConfig, crea los gusanos de cada jugador en el mundo, el agua,
   // y asigna a un jugador como el jugador actual.
-  void charge_world(const GameConfig &game_config);
+  void charge_world();
 
   // Añade un jugador al juego y lo agrega a la rotación de turnos.
   void add_player(const uint8_t &player_id);

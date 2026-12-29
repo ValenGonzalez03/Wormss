@@ -13,9 +13,10 @@
 const float delta_angle = static_cast<float>(1) * b2_pi / 180.0f;
 
 WormBody::WormBody(const BodyBasicData& basic_data, const BodyAdvData& adv_data,
-                   uint8_t player_id, int32_t health, float vel, b2World* world) :
+                   uint8_t player_id, const GameConfig& game_config, b2World* world) :
     Body(basic_data, adv_data, WORM, b2_dynamicBody, world), player_id(player_id),
-    health(health), vel(vel) {
+    health(game_config.worms.health), worm_config(game_config.worms),
+    bat_config(game_config.bat) {
   affected_by_explosions = true;
   body->SetFixedRotation(true);
   current_weapon = std::make_unique<ServerBazooka>(this);
@@ -103,9 +104,9 @@ void WormBody::start_moving(const uint8_t& dir) {
   }
 }
 
-void WormBody::move_left() { apply_horizontal_impulse(-vel); }
+void WormBody::move_left() { apply_horizontal_impulse(-worm_config.speed); }
 
-void WormBody::move_right() { apply_horizontal_impulse(vel); }
+void WormBody::move_right() { apply_horizontal_impulse(worm_config.speed); }
 
 void WormBody::stop_moving() {
   if (state == MOVING) {
@@ -129,18 +130,18 @@ void WormBody::jump(const uint8_t& dir, const uint8_t& jump_type) {
 void WormBody::jump_forward() {
   apply_vertical_impulse(jump_vel_forward);
   if (direction == LEFT) {
-    apply_horizontal_impulse(-(vel + 0.1));
+    apply_horizontal_impulse(-(worm_config.speed + 0.1));
   } else {
-    apply_horizontal_impulse(vel + 0.1);
+    apply_horizontal_impulse(worm_config.speed + 0.1);
   }
 }
 
 void WormBody::jump_backward() {
   apply_vertical_impulse(jump_vel_backward);
   if (direction == LEFT) {
-    apply_horizontal_impulse(vel);
+    apply_horizontal_impulse(worm_config.speed);
   } else {
-    apply_horizontal_impulse(-vel);
+    apply_horizontal_impulse(-worm_config.speed);
   }
 }
 
@@ -180,7 +181,7 @@ void WormBody::change_weapon(WeaponType weapon) {
       current_weapon = std::make_unique<ServerBazooka>(this);
       break;
     case BAT:
-      current_weapon = std::make_unique<ServerBat>(this);
+      current_weapon = std::make_unique<ServerBat>(this, bat_config);
       break;
     case GRENADE:
       current_weapon = std::make_unique<ServerGrenade>(this);

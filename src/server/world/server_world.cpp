@@ -27,6 +27,7 @@ enum BODY_CATEGORIES {
 };
 
 World::World(const World& other) :
+    game_config(other.game_config),
     world(std::make_shared<b2World>(b2Vec2(0.0f, -10.0f))), worms(other.worms),
     name(other.name), background(other.background),
     contact_listener(other.contact_listener) {
@@ -40,6 +41,10 @@ World::World(const World& other) :
   }
 }
 
+World::World(const World& other, const GameConfig& config) : World(other) {
+  game_config = config;
+}
+
 World& World::operator=(const World& other) {
   if (this == &other) {
     return *this;
@@ -48,6 +53,7 @@ World& World::operator=(const World& other) {
   this->name = other.name;
   this->background = other.background;
   this->contact_listener = other.contact_listener;
+  this->game_config = other.game_config;
   this->water = nullptr;
   world->SetContactListener(&contact_listener);
   this->world = std::make_shared<b2World>(b2Vec2(0.0f, -10.0f));
@@ -80,13 +86,13 @@ BeamBody* World::create_beam(float pos_x, float pos_y, float angle, float length
 }
 
 WormBody* World::create_worm(const uint8_t worm_id, const uint8_t player_id,
-                             float spawn_x, float spawn_y, const GameConfig& config) {
+                             float spawn_x, float spawn_y) {
   BodyBasicData basic_data{worm_id, spawn_x, spawn_y, 0.0f, WORM_WIDTH, WORM_HEIGHT};
   BodyAdvData adv_data{
       1.0f, 0.2f, WORM_CATEGORY,
       BEAM_CATEGORY | MISSILE_CATEGORY | GRENADE_CATEGORY | WATER_CATEGORY};
-  WormBody* worm = new WormBody(basic_data, adv_data, player_id, config.get_worm_health(),
-                                config.get_worm_speed(), world.get());
+  WormBody* worm =
+      new WormBody(basic_data, adv_data, player_id, game_config, world.get());
 
   worms.push_back(worm);
   return worm;
@@ -98,7 +104,8 @@ MissileBody* World::create_missile(uint8_t id, float pos_x, float pos_y, float a
   BodyAdvData adv_data{
       1.0f, 0.3f, MISSILE_CATEGORY,
       BEAM_CATEGORY | WORM_CATEGORY | MISSILE_CATEGORY | GRENADE_CATEGORY};
-  MissileBody* missile = new MissileBody(basic_data, direction, adv_data, world.get());
+  MissileBody* missile =
+      new MissileBody(basic_data, direction, adv_data, game_config, world.get());
 
   missile->apply_initial_impulse(charge_intensity, angle);
   explodables.push_back(missile);
@@ -111,7 +118,8 @@ GrenadeBody* World::create_grenade(uint8_t id, float pos_x, float pos_y, float a
   BodyBasicData basic_data{id, pos_x, pos_y, angle, GRENADE_WIDTH, GRENADE_HEIGHT};
   BodyAdvData adv_data{1.0f, 0.3f, GRENADE_CATEGORY,
                        BEAM_CATEGORY | MISSILE_CATEGORY | GRENADE_CATEGORY};
-  GrenadeBody* grenade = new GrenadeBody(basic_data, direction, adv_data, world.get());
+  GrenadeBody* grenade =
+      new GrenadeBody(basic_data, direction, adv_data, game_config, world.get());
   grenade->apply_initial_impulse(charge_intensity, angle);
   explodables.push_back(grenade);
   return grenade;
@@ -212,6 +220,10 @@ void World::ray_cast(b2RayCastCallback* callback, const b2Vec2& point1,
 int World::get_worms_number() { return worms.size(); }
 
 int World::get_explodables_number() { return explodables.size(); }
+
+Explosion World::make_explosion(float pos_x, float pos_y, float charge_intensity) const {
+  return Explosion(pos_x, pos_y, charge_intensity, game_config.explosions);
+}
 
 std::list<WormAttr> World::get_worms_attr() {
   std::list<WormAttr> worms_attr;

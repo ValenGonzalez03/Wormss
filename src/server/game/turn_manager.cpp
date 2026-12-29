@@ -4,11 +4,8 @@
 
 #include <iostream>
 
-#define TURN_DURATION 30.0f
-#define POST_ATTACK_GRACE_DURATION 3.0f
-
-TurnManager::TurnManager(std::map<uint8_t, Player>* players) :
-    players(players), time_remaining(TURN_DURATION) {}
+TurnManager::TurnManager(std::map<uint8_t, Player>* players, TurnConfig config) :
+    players(players), config(config), time_remaining(config.duration) {}
 
 void TurnManager::update(const float dt) {
   if (players->empty()) {
@@ -49,7 +46,7 @@ void TurnManager::next_turn() {
   }
   current_player_it->second.get_current_worm()->reset_attack_flag();
   current_player_it->second.get_current_worm()->reset_damage_flag();
-  time_remaining = TURN_DURATION;
+  time_remaining = config.duration;
   post_attack_grace_remaining = 0.0f;
   state = TurnState::ACTIVE;
 }
@@ -61,7 +58,7 @@ void TurnManager::advance_full_turn() {
 
 void TurnManager::on_attack() {
   state = TurnState::POST_ATTACK_GRACE;
-  post_attack_grace_remaining = POST_ATTACK_GRACE_DURATION;
+  post_attack_grace_remaining = config.post_attack_grace_duration;
 }
 
 void TurnManager::on_damage() {

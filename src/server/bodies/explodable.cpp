@@ -3,18 +3,19 @@
 #include <iostream>
 
 const float delta_angle = static_cast<float>(1) * b2_pi / 180.0f;
-#define EXPLODABLE_THROW_POWER 20.0f
 
 Explodable::Explodable(const BodyBasicData& basic_data, uint8_t dir,
-                       const BodyAdvData& adv_data, BODY_TYPES type, b2World* world) :
-    Body(basic_data, adv_data, type, b2_dynamicBody, world), direction(dir) {
+                       const BodyAdvData& adv_data, BODY_TYPES type,
+                       const GameConfig& game_config, b2World* world) :
+    Body(basic_data, adv_data, type, b2_dynamicBody, world), direction(dir),
+    explodable_config(game_config.explodables), explosion_config(game_config.explosions) {
   affected_by_explosions = true;
 }
 
 void Explodable::apply_initial_impulse(float charge_intensity, float aim_angle) {
   this->charge_intensity = charge_intensity;
-  float vel_x = cos(aim_angle) * charge_intensity * EXPLODABLE_THROW_POWER;
-  float vel_y = sin(aim_angle) * charge_intensity * EXPLODABLE_THROW_POWER;
+  float vel_x = cos(aim_angle) * charge_intensity * explodable_config.throw_power;
+  float vel_y = sin(aim_angle) * charge_intensity * explodable_config.throw_power;
   b2Vec2 dir_vec = (direction == RIGHT ? b2Vec2(vel_x, vel_y) : b2Vec2(-vel_x, -vel_y));
   std::cout << "angle: " << aim_angle;
   std::cout << "  Dir: (" << dir_vec.x << ", " << dir_vec.y << ")" << std::endl;

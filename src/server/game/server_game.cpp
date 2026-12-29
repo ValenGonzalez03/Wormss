@@ -7,32 +7,40 @@
 #include "box2d/box2d.h"
 
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
-const float TIME_STEP = (1.0f / FPS);
-const int32 VEL_ITERATIONS = 6;
-const int32 POS_ITERATIONS = 2;
+Game::Game(const World& world, const GameConfig& config) :
+    world(world, config), turn_manager(&players, config.turns),
+    simulation_config(config.simulation) {}
 
-Game::Game(const World& world) : world(world), turn_manager(&players) {}
-
-void Game::charge_world(const GameConfig& game_config) {
+void Game::charge_world() {
   int i = 0;
-  int worm_id_counter = 0;
+  if (simulation_config.worms_per_team == 0) {
+    throw std::runtime_error("worms_per_team must be greater than zero");
+  }
   std::vector<std::vector<float>> spawn_points = world.get_spawn_points();
+  if (!players.empty() && spawn_points.empty()) {
+    throw std::runtime_error("Cannot spawn worms: world has no spawn points");
+  }
+  const size_t total_worms =
+      players.size() * static_cast<size_t>(simulation_config.worms_per_team);
+  if (total_worms > 256) {
+    throw std::runtime_error("Total worm count exceeds the supported id range");
+  }
+  int worm_id_counter = 0;
   for (auto& [_, player] : players) {
-    int num_sp = i;
-    if (i >= spawn_points.size()) {
-      num_sp = spawn_points.size() - 1;
+    for (uint32_t worm_index = 0; worm_index < simulation_config.worms_per_team;
+         ++worm_index) {
+      const auto& spawn = spawn_points[i % spawn_points.size()];
+      auto worm = world.create_worm(static_cast<uint8_t>(worm_id_counter++),
+                                    player.get_player_id(), spawn[0], spawn[1]);
+      player.add_worm(worm);
+      std::cout << "[CLIENT-MAN-THREAD]: Worm of id: " << static_cast<int>(worm->get_id())
+                << " created.\n";
+      ++i;
     }
-    auto worm =
-        world.create_worm(worm_id_counter++, player.get_player_id(),
-                          spawn_points[num_sp][0], spawn_points[num_sp][1], game_config);
-    player.add_worm(worm);
-    auto string = "[CLIENT-MAN-THREAD]: Worm of id: " +
-                  std::to_string(static_cast<int>(worm_id_counter - 1)) + " created.\n";
-    std::cout << string;
-    i++;
   }
   world.create_water();
 
@@ -61,7 +69,7 @@ void Game::update() {
 
   update_turn(dt);
 
-  world.step(TIME_STEP, VEL_ITERATIONS, POS_ITERATIONS);
+  world.step(1.0f / simulation_config.fps, VEL_ITERATIONS, POS_ITERATIONS);
 
   check_game_finished();
 }

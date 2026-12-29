@@ -3,11 +3,10 @@
 
 #include "explodable.h"
 
-#define TIME_DETONATION 5 * 60  // 5 segundos a 60 FPS
-#define GRENADE_INTENSITY 0.5f
-
 class GrenadeBody : public Explodable {
  private:
+  GrenadeConfig grenade_config;
+  float fps;
   bool m_contacting = false;
   bool started_countdown = false;
   int frames_counted = 0;
@@ -16,7 +15,8 @@ class GrenadeBody : public Explodable {
 
  public:
   explicit GrenadeBody(const BodyBasicData& basic_data, uint8_t dir,
-                       const BodyAdvData& adv_data, b2World* world);
+                       const BodyAdvData& adv_data, const GameConfig& game_config,
+                       b2World* world);
 
   void update() override;
 

@@ -4,6 +4,8 @@
 #include <map>
 #include <cstdint>
 
+#include "game_config.h"
+
 class Player;
 
 enum class TurnState { ACTIVE, POST_ATTACK_GRACE, FINISHED };
@@ -13,6 +15,7 @@ class TurnManager {
   std::map<uint8_t, Player> *players;
   std::map<uint8_t, Player>::iterator current_player_it;
   TurnState state = TurnState::ACTIVE;
+  const TurnConfig config;
   float time_remaining;
   float post_attack_grace_remaining = 0.0f;
 
@@ -20,7 +23,7 @@ class TurnManager {
   void next_turn();
 
  public:
-  explicit TurnManager(std::map<uint8_t, Player> *players);
+  explicit TurnManager(std::map<uint8_t, Player> *players, TurnConfig config);
 
   // Actualiza el tiempo restante del turno y verifica si se debe pasar al siguiente turno
   // en caso de que se haya terminado el tiempo o si el gusano actual ha muerto.

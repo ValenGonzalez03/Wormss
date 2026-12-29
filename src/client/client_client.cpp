@@ -3,6 +3,7 @@
 #include <list>
 #include <algorithm>
 #include <cstdlib>
+#include <stdexcept>
 #include <utility>
 
 #include "../common/commands/create_game.h"
@@ -75,6 +76,7 @@ int Client::run() {
 
     // Esto claramente es una mala solucion pero por ahora sirve
     last_game_state = receiver_queue.pop();
+    cache_initial_team_health(last_game_state);
     std::cout << "Cantidad worms: "
               << static_cast<int>(last_game_state.get_worms().size()) << std::endl;
     for (auto worm_data : last_game_state.get_worms()) {
@@ -226,6 +228,36 @@ InterfaceState Client::make_interface_state(const GameState &game_state) {
   state.post_attack_grace_remaining = game_state.post_attack_grace_remaining;
   state.is_players_turn = game_state.current_turn_player_id == player_id;
 
+  std::map<uint8_t, uint64_t> current_team_health;
+  for (const auto &[_, worm_data] : game_state.worms_list) {
+    if (team_health_baselines.find(worm_data.player_id) == team_health_baselines.end()) {
+      throw std::runtime_error("Worm belongs to an unknown team");
+    }
+    current_team_health[worm_data.player_id] +=
+        static_cast<uint64_t>(std::max(worm_data.health, int32_t{0}));
+  }
+
+  for (const auto &[team_id, baseline] : team_health_baselines) {
+    const auto current_health = current_team_health.find(team_id);
+    if (current_health == current_team_health.end()) {
+      continue;
+    }
+    const float ratio =
+        baseline.initial_health == 0
+            ? 0.0f
+            : static_cast<float>(static_cast<double>(current_health->second) /
+                                 static_cast<double>(baseline.initial_health));
+    state.team_health_bars.push_back(
+        TeamHealthBarState{team_id, baseline.color, std::clamp(ratio, 0.0f, 1.0f)});
+  }
+  std::stable_sort(state.team_health_bars.begin(), state.team_health_bars.end(),
+                   [](const TeamHealthBarState &left, const TeamHealthBarState &right) {
+                     if (left.health_ratio != right.health_ratio) {
+                       return left.health_ratio > right.health_ratio;
+                     }
+                     return left.player_id < right.player_id;
+                   });
+
   const auto worm_it = game_state.worms_list.find(game_state.current_turn_worm_id);
   if (worm_it == game_state.worms_list.end()) {
     return state;
@@ -252,6 +284,29 @@ InterfaceState Client::make_interface_state(const GameState &game_state) {
   }
 
   return state;
+}
+
+void Client::cache_initial_team_health(const GameState &game_state) {
+  team_health_baselines.clear();
+  for (const auto &[team_id, color] : game_state.player_colors) {
+    team_health_baselines.emplace(team_id, TeamHealthBaseline{color, 0});
+  }
+
+  for (const auto &[_, worm_data] : game_state.worms_list) {
+    const auto baseline = team_health_baselines.find(worm_data.player_id);
+    if (baseline == team_health_baselines.end()) {
+      throw std::runtime_error("Initial worm belongs to an unknown team");
+    }
+    if (worm_data.health > 0) {
+      baseline->second.initial_health += static_cast<uint64_t>(worm_data.health);
+    }
+  }
+
+  for (const auto &[team_id, baseline] : team_health_baselines) {
+    if (baseline.initial_health == 0) {
+      throw std::runtime_error("Team has no initial health: " + std::to_string(team_id));
+    }
+  }
 }
 
 bool Client::execute_event(SDL_Event &event) {

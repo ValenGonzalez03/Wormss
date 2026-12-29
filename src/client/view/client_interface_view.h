@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "../../common/game_constants.h"
 
@@ -15,6 +16,12 @@ struct ChargeBarState {
   int center_x;
   int worm_top_y;
   float ratio;
+};
+
+struct TeamHealthBarState {
+  uint8_t player_id;
+  TeamColor color;
+  double health_ratio;
 };
 
 struct InterfaceDebugState {
@@ -32,6 +39,7 @@ struct InterfaceState {
   bool is_players_turn = false;
   float turn_time_remaining = 0.0f;
   float post_attack_grace_remaining = 0.0f;
+  std::vector<TeamHealthBarState> team_health_bars;
   std::optional<ChargeBarState> charge_bar;
   std::optional<InterfaceDebugState> debug;
 };
@@ -55,6 +63,8 @@ class InterfaceView {
   void render_turn_timer(float time_remaining);
 
   void render_post_attack_grace_timer(float time_remaining);
+
+  void render_team_health_bars(const std::vector<TeamHealthBarState> &team_health_bars);
 
   void render_debug(const InterfaceDebugState &debug, const InterfaceState &state);
 

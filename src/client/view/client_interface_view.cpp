@@ -4,6 +4,7 @@
 #include "../weapons/client_bat.h"
 #include "../weapons/client_bazooka.h"
 #include "../weapons/client_grenade.h"
+#include "team_color_utils.h"
 
 #include <algorithm>
 #include <iomanip>
@@ -60,6 +61,7 @@ void InterfaceView::render(const InterfaceState &state) {
   }
   render_post_attack_grace_timer(state.post_attack_grace_remaining);
   render_turn_timer(state.turn_time_remaining);
+  render_team_health_bars(state.team_health_bars);
 }
 
 void InterfaceView::render_charge_bar(const ChargeBarState &charge_bar) {
@@ -157,6 +159,53 @@ void InterfaceView::render_post_attack_grace_timer(float time_remaining) {
   const int y = turn_timer_y - text_texture.GetHeight() - padding * 2 - gap;
   draw_text_panel(renderer, text_texture, margin + padding, y + padding, padding,
                   SDL2pp::Color(25, 25, 25, 230));
+}
+
+void InterfaceView::render_team_health_bars(
+    const std::vector<TeamHealthBarState> &team_health_bars) {
+  if (team_health_bars.empty()) {
+    return;
+  }
+
+  const int margin = 12;
+  const int preferred_width = 150;
+  const int preferred_height = 13;
+  const int preferred_gap = 4;
+  const int team_count = static_cast<int>(team_health_bars.size());
+  const int available_height = std::max(1, renderer.GetOutputHeight() - margin * 2);
+  const int gap =
+      team_count > 1
+          ? std::min(preferred_gap,
+                     std::max(0, (available_height - team_count) / (team_count - 1)))
+          : 0;
+  const int bar_height =
+      std::max(1, std::min(preferred_height,
+                           (available_height - gap * (team_count - 1)) / team_count));
+  const int stack_height = team_count * bar_height + (team_count - 1) * gap;
+  const int start_y =
+      std::max(margin, renderer.GetOutputHeight() - margin - stack_height);
+  const int bar_width =
+      std::max(1, std::min(preferred_width, renderer.GetOutputWidth() - margin * 2));
+  const int x = (renderer.GetOutputWidth() - bar_width) / 2;
+
+  renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+  for (size_t i = 0; i < team_health_bars.size(); ++i) {
+    const TeamHealthBarState &team_bar = team_health_bars[i];
+    const int y = start_y + static_cast<int>(i) * (bar_height + gap);
+    const SDL2pp::Rect bar(x, y, bar_width, bar_height);
+    const double ratio = std::clamp(team_bar.health_ratio, 0.0, 1.0);
+    const int fill_width = static_cast<int>(bar_width * ratio);
+
+    renderer.SetDrawColor(SDL2pp::Color(35, 35, 35, 220));
+    renderer.FillRect(bar);
+    if (fill_width > 0) {
+      renderer.SetDrawColor(team_color_to_sdl(team_bar.color));
+      renderer.FillRect(SDL2pp::Rect(x, y, fill_width, bar_height));
+    }
+    renderer.SetDrawColor(SDL2pp::Color(190, 190, 190, 255));
+    renderer.DrawRect(bar);
+  }
+  renderer.SetDrawBlendMode(SDL_BLENDMODE_NONE);
 }
 
 void InterfaceView::render_debug(const InterfaceDebugState &debug,

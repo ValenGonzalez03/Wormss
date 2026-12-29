@@ -1,35 +1,9 @@
 #include "client_worm.h"
 #include "../../common/game_state.h"
+#include "team_color_utils.h"
 
 #include <cmath>
-#include <stdexcept>
 #include <string>
-
-namespace {
-
-SDL_Color health_color_for_team(TeamColor color) {
-  switch (color) {
-    case TeamColor::BLUE:
-      return SDL_Color{70, 150, 255, 255};
-    case TeamColor::RED:
-      return SDL_Color{255, 80, 80, 255};
-    case TeamColor::GREEN:
-      return SDL_Color{100, 220, 100, 255};
-    case TeamColor::YELLOW:
-      return SDL_Color{255, 220, 70, 255};
-    case TeamColor::PURPLE:
-      return SDL_Color{190, 120, 255, 255};
-    case TeamColor::ORANGE:
-      return SDL_Color{255, 150, 50, 255};
-    case TeamColor::CYAN:
-      return SDL_Color{70, 220, 220, 255};
-    case TeamColor::PINK:
-      return SDL_Color{255, 120, 200, 255};
-  }
-  throw std::runtime_error("Unsupported team color");
-}
-
-}  // namespace
 
 Worm::Worm(uint8_t id, uint8_t player_id, uint32_t health, int pos_x, int pos_y,
            int width, int height, float aim_angle, uint8_t direction,
@@ -191,7 +165,7 @@ void Worm::render_health_indicator(int camera_x, int camera_y) {
   std::string health_text = std::to_string(health);
 
   SDL2pp::Texture text_texture(
-      renderer, font.RenderText_Blended(health_text, health_color_for_team(team_color)));
+      renderer, font.RenderText_Blended(health_text, team_color_to_sdl(team_color)));
 
   int text_w = text_texture.GetWidth();
   int text_h = text_texture.GetHeight();

@@ -3,6 +3,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 #include <SDL2/SDL.h>
+#include <cstdint>
+#include <map>
 #include <string>
 #include <set>
 #include <memory>
@@ -35,6 +37,11 @@ class Client {
   ClientView view;
 
   uint8_t player_id;
+  struct TeamHealthBaseline {
+    TeamColor color;
+    uint64_t initial_health = 0;
+  };
+  std::map<uint8_t, TeamHealthBaseline> team_health_baselines;
 
   std::set<int> mov_keys_pressed;
   std::set<int> aim_keys_pressed;
@@ -49,6 +56,8 @@ class Client {
   void manage_end_of_game();
 
   InterfaceState make_interface_state(const GameState &game_state);
+
+  void cache_initial_team_health(const GameState &game_state);
 
   // Ejecuta un evento y devuelve true si se quiere cerrar el juego o false en caso contrario
   bool execute_event(SDL_Event &event);  // NOLINT(runtime/references)

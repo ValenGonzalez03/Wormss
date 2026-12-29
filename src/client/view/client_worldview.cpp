@@ -37,7 +37,7 @@ void WorldView::add_beam(float pos_x, float pos_y, float width, float height,
 //   }
 // }
 
-void WorldView::add_worm(const WormData &data) {
+void WorldView::add_worm(const WormData &data, TeamColor team_color) {
   float width = WORM_WIDTH;
   float heigth = WORM_HEIGHT;
 
@@ -47,7 +47,8 @@ void WorldView::add_worm(const WormData &data) {
   int heigth_px = convert_meters_to_pixels_x(heigth);
 
   Worm worm(data.id, data.player_id, data.health, pos_x_px, pos_y_px, width_px, heigth_px,
-            data.aim_angle, data.direction, data.state, renderer, resource_pool);
+            data.aim_angle, data.direction, team_color, data.state, renderer,
+            resource_pool);
   worms.insert({worm.get_id(), worm});
 }
 
@@ -155,7 +156,9 @@ void WorldView::update(const GameState &game_state, int frame) {
       if (it_worm_data == worms_data.end()) {
         pair_worm.second.set_dead();
       } else {
-        pair_worm.second.update(it_worm_data->second);
+        const TeamColor team_color =
+            game_state.player_colors.at(it_worm_data->second.player_id);
+        pair_worm.second.update(it_worm_data->second, team_color);
       }
     }
   }

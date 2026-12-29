@@ -78,7 +78,8 @@ int Client::run() {
     std::cout << "Cantidad worms: "
               << static_cast<int>(last_game_state.get_worms().size()) << std::endl;
     for (auto worm_data : last_game_state.get_worms()) {
-      view.world_view.add_worm(worm_data.second);
+      view.world_view.add_worm(
+          worm_data.second, last_game_state.player_colors.at(worm_data.second.player_id));
     }
     prot.send_client_ready();
 

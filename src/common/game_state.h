@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <list>
 #include <map>
+#include <limits>
+#include <stdexcept>
 #include <vector>
 #include <utility>
 
@@ -213,6 +215,7 @@ struct GameState {
   std::map<uint8_t, WormData> worms_list;
   std::map<uint8_t, ExplodableData> explodables_list;
   std::list<ExplosionData> explosions_list;
+  std::map<uint8_t, TeamColor> player_colors;
   uint8_t current_turn_player_id = -1;
   uint8_t current_turn_worm_id = -1;
   float turn_time_remaining = -1;
@@ -242,6 +245,20 @@ struct GameState {
       explosions_list.push_back(explosion);
     }
 
+    int32_t player_colors_amount = prot.recv_int32(was_closed);
+    const int32_t max_player_colors =
+        static_cast<int32_t>(std::numeric_limits<uint8_t>::max()) + 1;
+    if (player_colors_amount < 0 || player_colors_amount > max_player_colors) {
+      throw std::runtime_error("Invalid player color count in GameState");
+    }
+    for (int i = 0; i < player_colors_amount; i++) {
+      uint8_t player_id = prot.recv_byte(was_closed);
+      TeamColor color = static_cast<TeamColor>(prot.recv_byte(was_closed));
+      if (!player_colors.emplace(player_id, color).second) {
+        throw std::runtime_error("Duplicate player color in GameState");
+      }
+    }
+
     this->current_turn_player_id = prot.recv_byte(was_closed);
     this->current_turn_worm_id = prot.recv_byte(was_closed);
     this->turn_time_remaining = prot.recv_float(was_closed);
@@ -251,6 +268,11 @@ struct GameState {
   }
 
   void serialize(ServerProtocol &prot, bool *was_closed) {  // NOLINT(runtime/references)
+    if (player_colors.size() >
+        static_cast<size_t>(std::numeric_limits<uint8_t>::max()) + 1) {
+      throw std::runtime_error("Too many player colors in GameState");
+    }
+
     prot.send_byte(worms_list.size(), was_closed);
     prot.send_byte(explodables_list.size(), was_closed);
     prot.send_byte(explosions_list.size(), was_closed);
@@ -263,6 +285,12 @@ struct GameState {
     }
     for (auto &explosion : explosions_list) {
       explosion.serialize(prot, was_closed);
+    }
+
+    prot.send_int32(static_cast<int32_t>(player_colors.size()), was_closed);
+    for (const auto &[player_id, color] : player_colors) {
+      prot.send_byte(player_id, was_closed);
+      prot.send_byte(static_cast<uint8_t>(color), was_closed);
     }
 
     prot.send_byte(current_turn_player_id, was_closed);

@@ -6,10 +6,19 @@
 #include "../world/baseball_bat_callback.h"
 #include "box2d/box2d.h"
 
+#include <array>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+namespace {
+
+constexpr std::array<TeamColor, 8> TEAM_COLOR_PALETTE = {
+    TeamColor::BLUE,   TeamColor::RED,    TeamColor::GREEN, TeamColor::YELLOW,
+    TeamColor::PURPLE, TeamColor::ORANGE, TeamColor::CYAN,  TeamColor::PINK};
+
+}  // namespace
 
 Game::Game(const World& world, const GameConfig& config) :
     world(world, config), turn_manager(&players, config.turns),
@@ -48,8 +57,12 @@ void Game::charge_world() {
 }
 
 void Game::add_player(const uint8_t& player_id) {
-  Player player(player_id);
-  players.emplace(player_id, player);
+  const TeamColor color =
+      TEAM_COLOR_PALETTE[next_team_color_index % TEAM_COLOR_PALETTE.size()];
+  const bool inserted = players.emplace(player_id, Player(player_id, color)).second;
+  if (inserted) {
+    ++next_team_color_index;
+  }
   // players[player_id] = player;
 }
 
@@ -222,6 +235,10 @@ GameState Game::create_state() {
     game_state.turn_time_remaining = turn_manager.get_time_remaining();
     game_state.post_attack_grace_remaining =
         turn_manager.get_post_attack_grace_remaining();
+  }
+
+  for (const auto& [player_id, player] : players) {
+    game_state.player_colors.emplace(player_id, player.get_team_color());
   }
 
   auto worms_attr = world.get_worms_attr();

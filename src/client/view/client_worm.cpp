@@ -2,23 +2,53 @@
 #include "../../common/game_state.h"
 
 #include <cmath>
+#include <stdexcept>
 #include <string>
+
+namespace {
+
+SDL_Color health_color_for_team(TeamColor color) {
+  switch (color) {
+    case TeamColor::BLUE:
+      return SDL_Color{70, 150, 255, 255};
+    case TeamColor::RED:
+      return SDL_Color{255, 80, 80, 255};
+    case TeamColor::GREEN:
+      return SDL_Color{100, 220, 100, 255};
+    case TeamColor::YELLOW:
+      return SDL_Color{255, 220, 70, 255};
+    case TeamColor::PURPLE:
+      return SDL_Color{190, 120, 255, 255};
+    case TeamColor::ORANGE:
+      return SDL_Color{255, 150, 50, 255};
+    case TeamColor::CYAN:
+      return SDL_Color{70, 220, 220, 255};
+    case TeamColor::PINK:
+      return SDL_Color{255, 120, 200, 255};
+  }
+  throw std::runtime_error("Unsupported team color");
+}
+
+}  // namespace
 
 Worm::Worm(uint8_t id, uint8_t player_id, uint32_t health, int pos_x, int pos_y,
            int width, int height, float aim_angle, uint8_t direction,
-           WormState worm_state, SDL2pp::Renderer &rend, ResourcePool &res_pool) :
+           TeamColor team_color, WormState worm_state, SDL2pp::Renderer &rend,
+           ResourcePool &res_pool) :
     id(id), player_id(player_id), health(health), pos_x(pos_x), pos_y(pos_y),
     width(width), height(height), aim_angle(aim_angle), direction(direction),
-    worm_state(worm_state), resource_pool(res_pool), renderer(rend) {
+    team_color(team_color), worm_state(worm_state), resource_pool(res_pool),
+    renderer(rend) {
   weapon = new Bazooka(BAZOOKA);
 }
 
 int Worm::get_id() { return id; }
 
-void Worm::update(const WormData &data) {
+void Worm::update(const WormData &data, TeamColor team_color) {
   id = data.id;
   player_id = data.player_id;
   health = data.health;
+  this->team_color = team_color;
 
   pos_x = convert_meters_to_pixels_x(data.pos_x) - width / 2;
   pos_y = convert_meters_to_pixels_y(data.pos_y) - height / 2;
@@ -161,7 +191,7 @@ void Worm::render_health_indicator(int camera_x, int camera_y) {
   std::string health_text = std::to_string(health);
 
   SDL2pp::Texture text_texture(
-      renderer, font.RenderText_Blended(health_text, SDL_Color{80, 220, 80, 255}));
+      renderer, font.RenderText_Blended(health_text, health_color_for_team(team_color)));
 
   int text_w = text_texture.GetWidth();
   int text_h = text_texture.GetHeight();

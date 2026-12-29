@@ -10,6 +10,7 @@
 struct WormData;
 enum WormState : uint8_t;
 enum WeaponType : uint8_t;
+enum class TeamColor : uint8_t;
 
 class Worm {
  private:
@@ -22,6 +23,7 @@ class Worm {
   int height;  // En pixeles
   float aim_angle;
   uint8_t direction;
+  TeamColor team_color;
   WormState worm_state;
   Weapon *weapon;
   bool dead = false;
@@ -60,14 +62,14 @@ class Worm {
   // Crea un Worm con un renderer y las texturas correspondientes
   explicit Worm(uint8_t id, uint8_t player_id, uint32_t health, int pos_x, int pos_y,
                 int width, int heigth, float aim_angle, uint8_t direction,
-                WormState worm_state,
+                TeamColor team_color, WormState worm_state,
                 SDL2pp::Renderer &rend,   // NOLINT(runtime/references)
                 ResourcePool &res_pool);  // NOLINT(runtime/references)
 
   int get_id();
 
   // Actualiza el estado del Worm con la informacion del server
-  void update(const WormData &data);
+  void update(const WormData &data, TeamColor team_color);
 
   // Renderiza el worm en función de su estado actual
   void render(int frame, int camera_x, int camera_y);
@@ -87,8 +89,8 @@ class Worm {
       id(other.id), player_id(other.player_id), health(other.health), pos_x(other.pos_x),
       pos_y(other.pos_y), width(other.width), height(other.height),
       aim_angle(other.aim_angle), direction(other.direction),
-      worm_state(other.worm_state), weapon(nullptr), resource_pool(other.resource_pool),
-      renderer(other.renderer) {
+      team_color(other.team_color), worm_state(other.worm_state), weapon(nullptr),
+      resource_pool(other.resource_pool), renderer(other.renderer) {
     assign_new_weapon(other.weapon->get_type());
   }
 

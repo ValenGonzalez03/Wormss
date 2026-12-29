@@ -18,6 +18,7 @@ class Game {
   World world;
   bool game_finished = false;
   int projectiles_id_counter = 0;
+  uint32_t next_team_color_index = 0;
   std::map<uint8_t, Player> players = {};
   Player *winner = nullptr;
   TurnManager turn_manager;

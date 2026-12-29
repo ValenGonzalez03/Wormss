@@ -40,6 +40,8 @@ enum WormState : uint8_t { IDLE, MOVING, JUMPING, AIMING, CHARGING_ATTACK, ATTAC
 
 enum WeaponType : uint8_t { NONE, BAZOOKA, BAT, GRENADE };
 
+enum class TeamColor : uint8_t { BLUE, RED, GREEN, YELLOW, PURPLE, ORANGE, CYAN, PINK };
+
 enum BODY_TYPES : uint8_t {
   WORM = 0,
   WATER = 1,

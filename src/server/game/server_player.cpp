@@ -4,7 +4,8 @@
 #include <iostream>
 #include <algorithm>
 
-Player::Player(uint8_t player_id) : player_id(player_id) {}
+Player::Player(uint8_t player_id, TeamColor team_color) :
+    player_id(player_id), team_color(team_color) {}
 
 void Player::add_worm(WormBody *worm) {
   worms[worm->get_id()] = worm;
@@ -44,4 +45,5 @@ void Player::advance_worm() {
 bool Player::has_lost() const { return worms.empty(); }
 
 uint8_t Player::get_player_id() const { return player_id; }
+TeamColor Player::get_team_color() const { return team_color; }
 WormBody *Player::get_current_worm() const { return current_worm_it->second; }

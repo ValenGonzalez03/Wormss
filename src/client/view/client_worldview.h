@@ -16,6 +16,7 @@
 
 enum BODY_TYPES : uint8_t;
 enum PlayerFinalStatus : uint8_t;
+enum class TeamColor : uint8_t;
 
 struct GameState;
 struct WormData;
@@ -55,7 +56,7 @@ class WorldView {
             const uint8_t &player_id);
 
   // Recibe datos del gusano y crea un Worm con esos datos.
-  void add_worm(const WormData &data);
+  void add_worm(const WormData &data, TeamColor team_color);
 
   // Convierte la posicion pasada por parámetro de m a px, crea la long_beam y la agrega al WorldView
   void add_beam(float pos_x, float pos_y, float width, float height, float angle);

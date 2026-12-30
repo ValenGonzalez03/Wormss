@@ -310,7 +310,7 @@ void Client::cache_initial_team_health(const GameState &game_state) {
 }
 
 bool Client::execute_event(SDL_Event &event) {
-  auto worm_client = last_game_state.get_worms()[player_id];
+  auto worm_client = last_game_state.get_worms()[last_game_state.current_turn_worm_id];
   while (SDL_PollEvent(&event)) {
     WeaponType w_type;
     if (event.type == SDL_QUIT) {  // Cierra el juego

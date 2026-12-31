@@ -136,10 +136,14 @@ void Worm::render_worm_jumping(int frame, int camera_x, int camera_y) {
       loop = false;
       break;
     case JumpPhase::RISING:
-      animation = resource_pool.get_texture(WORM_JUMPING);
+      animation = resource_pool.get_texture(WORM_FLY_UP);
       break;
     case JumpPhase::FALLING:
       animation = resource_pool.get_texture(WORM_FLY_DOWN);
+      break;
+    case JumpPhase::LANDING:
+      animation = resource_pool.get_texture(WORM_LANDING);
+      loop = false;
       break;
     case JumpPhase::NONE:
       return;

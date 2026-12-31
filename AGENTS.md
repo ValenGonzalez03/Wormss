@@ -41,7 +41,7 @@ pre-existing user changes, fix reported issues, and rerun the relevant hooks.
   `src/common/game_state.h`. If changing its wire data, update both its
   serialization and deserialization in the same field order, and check its
   producers/consumers. The current snapshot includes player team colors,
-  per-worm jump phases, and turn/post-attack-grace timers.
+  per-worm jump and landing phases, and turn/post-attack-grace timers.
 - Keep client rendering responsibilities separated: `WorldView` and `Worm`
   handle world entities and world-positioned elements; `InterfaceView` handles
   screen-space HUD. `Client::make_interface_state` prepares HUD data from a

@@ -38,7 +38,7 @@ enum PlayerFinalStatus : uint8_t { WINNER = 0, LOSER = 1, EARLY_EXIT = 2 };
 
 enum WormState : uint8_t { IDLE, MOVING, JUMPING, AIMING, CHARGING_ATTACK, ATTACKING };
 
-enum class JumpPhase : uint8_t { NONE, TAKEOFF, RISING, FALLING };
+enum class JumpPhase : uint8_t { NONE, TAKEOFF, RISING, FALLING, LANDING };
 
 enum WeaponType : uint8_t { NONE, BAZOOKA, BAT, GRENADE };
 

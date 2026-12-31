@@ -9,8 +9,8 @@
 
 #define FALL_DAMAGE_THRESHOLD 3.0f    // Metros mínimos de caída para recibir daño
 #define FALL_DAMAGE_MULTIPLIER 10.0f  // Daño por cada metro adicional al threshold
-
 #define JUMP_TAKEOFF_DURATION 0.4f
+#define JUMP_LANDING_DURATION 0.24f
 
 #define TIME_ATTACKING 0.5f
 
@@ -63,6 +63,11 @@ void WormBody::update(float dt) {
     }
   } else if (jump_phase == JumpPhase::RISING && body->GetLinearVelocity().y <= 0.0f) {
     jump_phase = JumpPhase::FALLING;
+  } else if (jump_phase == JumpPhase::LANDING) {
+    jump_landing_remaining -= dt;
+    if (jump_landing_remaining <= 0.0f) {
+      jump_phase = JumpPhase::NONE;
+    }
   }
 
   if (state == MOVING) {
@@ -382,8 +387,13 @@ void WormBody::hit_a_surface() {
   num_foot_contacts++;
   if (num_foot_contacts == 1) {
     state = IDLE;
-    jump_phase = JumpPhase::NONE;
-    jump_takeoff_remaining = 0.0f;
+    if (jump_phase == JumpPhase::RISING || jump_phase == JumpPhase::FALLING) {
+      jump_phase = JumpPhase::LANDING;
+      jump_landing_remaining = JUMP_LANDING_DURATION;
+    } else if (jump_phase == JumpPhase::TAKEOFF) {
+      jump_phase = JumpPhase::NONE;
+      jump_takeoff_remaining = 0.0f;
+    }
 
     check_for_fall_damage();
   }

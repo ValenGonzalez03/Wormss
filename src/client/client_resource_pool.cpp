@@ -8,7 +8,10 @@
 #define WORM_WALKING_PATH "/Images/Worms/wwalk2.png"
 #define WORM_START_JUMP_PATH "/Images/Worms/wjump.png"
 #define WORM_JUMPING_PATH "/Images/Worms/wflylnk.png"
+#define WORM_BACK_JUMP_PATH "/Images/Worms/wbackflp.png"
+#define WORM_FLY_UP_PATH "/Images/Worms/wflyup.png"
 #define WORM_FLY_DOWN_PATH "/Images/Worms/wflydn.png"
+#define WORM_LANDING_PATH "/Images/Worms/wland1.png"
 
 #define WORM_AIMING_BAZ_PATH "/Images/Worms/wbaz.png"
 #define WORM_AIMING_BAT_PATH "/Images/Worms/wbsbaim.png"
@@ -113,7 +116,9 @@ void ResourcePool::add_worm_jumping() {
   add_texture(WORM_START_JUMP, WORM_START_JUMP_PATH, 60, 60, 10, LIGHT_BLUE, 19, 13, -38,
               -30);
   add_texture(WORM_JUMPING, WORM_JUMPING_PATH, 60, 60, 7, LIGHT_BLUE, 19, 13, -38, -25);
+  add_texture(WORM_FLY_UP, WORM_FLY_UP_PATH, 60, 60, 2, LIGHT_BLUE, 19, 13, -38, -25);
   add_texture(WORM_FLY_DOWN, WORM_FLY_DOWN_PATH, 60, 60, 2, LIGHT_BLUE, 19, 13, -38, -25);
+  add_texture(WORM_LANDING, WORM_LANDING_PATH, 60, 60, 6, LIGHT_BLUE, 19, 13, -38, -30);
 }
 
 void ResourcePool::add_worm_aiming() {

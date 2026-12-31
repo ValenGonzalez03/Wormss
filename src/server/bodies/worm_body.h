@@ -26,6 +26,7 @@ class WormBody : public Body {
   uint8_t direction = RIGHT;
   uint8_t pending_jump_type = JUMP_FORWARD;
   float jump_takeoff_remaining = 0.0f;
+  float jump_landing_remaining = 0.0f;
 
   uint8_t aim_direction = UP;
   float aiming_angle = 0;

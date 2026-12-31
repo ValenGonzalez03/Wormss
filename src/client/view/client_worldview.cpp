@@ -47,8 +47,8 @@ void WorldView::add_worm(const WormData &data, TeamColor team_color) {
   int heigth_px = convert_meters_to_pixels_x(heigth);
 
   Worm worm(data.id, data.player_id, data.health, pos_x_px, pos_y_px, width_px, heigth_px,
-            data.aim_angle, data.direction, team_color, data.state, renderer,
-            resource_pool);
+            data.aim_angle, data.direction, team_color, data.state, data.jump_phase,
+            renderer, resource_pool);
   worms.insert({worm.get_id(), worm});
 }
 

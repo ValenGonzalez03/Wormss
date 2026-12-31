@@ -10,6 +10,10 @@
 #define FALL_DAMAGE_THRESHOLD 3.0f    // Metros mínimos de caída para recibir daño
 #define FALL_DAMAGE_MULTIPLIER 10.0f  // Daño por cada metro adicional al threshold
 
+#define JUMP_TAKEOFF_DURATION 0.4f
+
+#define TIME_ATTACKING 0.5f
+
 const float delta_angle = static_cast<float>(1) * b2_pi / 180.0f;
 
 WormBody::WormBody(const BodyBasicData& basic_data, const BodyAdvData& adv_data,
@@ -47,6 +51,20 @@ void WormBody::update(float dt) {
   if (jump_timeout > 0) {
     jump_timeout--;
   }
+  if (jump_phase == JumpPhase::TAKEOFF) {
+    jump_takeoff_remaining -= dt;
+    if (jump_takeoff_remaining <= 0.0f) {
+      if (pending_jump_type == JUMP_BACKWARD) {
+        jump_backward();
+      } else {
+        jump_forward();
+      }
+      jump_phase = JumpPhase::RISING;
+    }
+  } else if (jump_phase == JumpPhase::RISING && body->GetLinearVelocity().y <= 0.0f) {
+    jump_phase = JumpPhase::FALLING;
+  }
+
   if (state == MOVING) {
     if (direction == LEFT) {
       move_left();
@@ -116,15 +134,13 @@ void WormBody::stop_moving() {
 
 
 void WormBody::jump(const uint8_t& dir, const uint8_t& jump_type) {
-  if (num_foot_contacts <= 0 || jump_timeout > 0)
+  if (num_foot_contacts <= 0 || jump_timeout > 0 || jump_phase != JumpPhase::NONE) {
     return;
-  state = JUMPING;
-  // direction = dir;
-  if (jump_type == JUMP_BACKWARD) {
-    jump_backward();
-  } else {
-    jump_forward();
   }
+  state = JUMPING;
+  pending_jump_type = jump_type;
+  jump_takeoff_remaining = JUMP_TAKEOFF_DURATION;
+  jump_phase = JumpPhase::TAKEOFF;
 }
 
 void WormBody::jump_forward() {
@@ -311,6 +327,8 @@ BODY_TYPES WormBody::get_type() { return WORM; }
 
 WormState WormBody::get_state() { return state; }
 
+JumpPhase WormBody::get_jump_phase() const { return jump_phase; }
+
 ServerWeapon* WormBody::get_weapon_selected() { return current_weapon.get(); }
 
 uint8_t WormBody::get_direction() { return direction; }
@@ -364,6 +382,8 @@ void WormBody::hit_a_surface() {
   num_foot_contacts++;
   if (num_foot_contacts == 1) {
     state = IDLE;
+    jump_phase = JumpPhase::NONE;
+    jump_takeoff_remaining = 0.0f;
 
     check_for_fall_damage();
   }
@@ -374,6 +394,10 @@ void WormBody::move_away_from_surface() {
   num_foot_contacts--;
   if (num_foot_contacts == 0) {
     state = JUMPING;
+    if (jump_phase == JumpPhase::NONE) {
+      jump_phase =
+          body->GetLinearVelocity().y > 0.0f ? JumpPhase::RISING : JumpPhase::FALLING;
+    }
   }
 }
 

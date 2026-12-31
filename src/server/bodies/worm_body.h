@@ -8,8 +8,6 @@
 
 #include <memory>
 
-#define TIME_ATTACKING 0.5
-
 class WormBody : public Body {
  private:
   // Atributos fijos del gusano
@@ -24,7 +22,10 @@ class WormBody : public Body {
 
   // Atributos de estado del gusano
   WormState state = IDLE;
+  JumpPhase jump_phase = JumpPhase::NONE;
   uint8_t direction = RIGHT;
+  uint8_t pending_jump_type = JUMP_FORWARD;
+  float jump_takeoff_remaining = 0.0f;
 
   uint8_t aim_direction = UP;
   float aiming_angle = 0;
@@ -137,6 +138,8 @@ class WormBody : public Body {
   BODY_TYPES get_type() override;
 
   WormState get_state();
+
+  JumpPhase get_jump_phase() const;
 
   ServerWeapon* get_weapon_selected();
 

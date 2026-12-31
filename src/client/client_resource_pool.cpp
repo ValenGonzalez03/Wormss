@@ -4,14 +4,20 @@
 
 #define SHORT_BEAM_PATH "/Images/Weapons/grds4.png"
 #define LONG_BEAM_PATH "/Images/Weapons/grdl4.png"
+
 #define WORM_WALKING_PATH "/Images/Worms/wwalk2.png"
-#define WORM_JUMPING_PATH "/Images/Worms/wjump.png"
+#define WORM_START_JUMP_PATH "/Images/Worms/wjump.png"
+#define WORM_JUMPING_PATH "/Images/Worms/wflylnk.png"
+#define WORM_FLY_DOWN_PATH "/Images/Worms/wflydn.png"
+
 #define WORM_AIMING_BAZ_PATH "/Images/Worms/wbaz.png"
 #define WORM_AIMING_BAT_PATH "/Images/Worms/wbsbaim.png"
 #define WORM_ATTACKING_BAT_PATH "/Images/Worms/wbsbswn.png"
 #define WORM_AIMING_GRN_PATH "/Images/Worms/wthrgrn.png"
+
 #define MISSILE_PATH "/Images/Weapons/missile.png"
 #define GRENADE_TX_PATH "/Images/Weapons/grenade.png"
+
 #define BAZOOKA_ICON_PATH "/Images/Weapon Icons/bazooka.1.png"
 #define BASEBALL_ICON_PATH "/Images/Weapon Icons/baseball.1.png"
 #define GRENADE_ICON_PATH "/Images/Weapon Icons/grenade.1.png"
@@ -104,7 +110,10 @@ void ResourcePool::add_worm_walking() {
 }
 
 void ResourcePool::add_worm_jumping() {
-  add_texture(WORM_JUMPING, WORM_JUMPING_PATH, 60, 60, 10, LIGHT_BLUE);
+  add_texture(WORM_START_JUMP, WORM_START_JUMP_PATH, 60, 60, 10, LIGHT_BLUE, 19, 13, -38,
+              -30);
+  add_texture(WORM_JUMPING, WORM_JUMPING_PATH, 60, 60, 7, LIGHT_BLUE, 19, 13, -38, -25);
+  add_texture(WORM_FLY_DOWN, WORM_FLY_DOWN_PATH, 60, 60, 2, LIGHT_BLUE, 19, 13, -38, -25);
 }
 
 void ResourcePool::add_worm_aiming() {

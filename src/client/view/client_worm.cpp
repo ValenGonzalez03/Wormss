@@ -2,17 +2,20 @@
 #include "../../common/game_state.h"
 #include "team_color_utils.h"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 Worm::Worm(uint8_t id, uint8_t player_id, uint32_t health, int pos_x, int pos_y,
            int width, int height, float aim_angle, uint8_t direction,
-           TeamColor team_color, WormState worm_state, SDL2pp::Renderer &rend,
-           ResourcePool &res_pool) :
+           TeamColor team_color, WormState worm_state, JumpPhase jump_phase,
+           SDL2pp::Renderer &rend, ResourcePool &res_pool) :
     id(id), player_id(player_id), health(health), pos_x(pos_x), pos_y(pos_y),
     width(width), height(height), aim_angle(aim_angle), direction(direction),
-    team_color(team_color), worm_state(worm_state), resource_pool(res_pool),
-    renderer(rend) {
+    team_color(team_color), worm_state(worm_state), jump_phase(jump_phase),
+    resource_pool(res_pool), renderer(rend) {
+  jump_phase_started_ticks = SDL_GetTicks();
   weapon = new Bazooka(BAZOOKA);
 }
 
@@ -28,6 +31,10 @@ void Worm::update(const WormData &data, TeamColor team_color) {
   pos_y = convert_meters_to_pixels_y(data.pos_y) - height / 2;
 
   worm_state = data.state;
+  if (jump_phase != data.jump_phase) {
+    jump_phase = data.jump_phase;
+    jump_phase_started_ticks = SDL_GetTicks();
+  }
   direction = data.direction;
   aim_angle = data.aim_angle;
 
@@ -63,7 +70,9 @@ void Worm::assign_new_weapon(WeaponType type) {
 }
 
 void Worm::render(int frame, int camera_x, int camera_y) {
-  if (this->worm_state == MOVING) {
+  if (jump_phase != JumpPhase::NONE) {
+    render_worm_jumping(frame, camera_x, camera_y);
+  } else if (this->worm_state == MOVING) {
     render_worm_running(frame, camera_x, camera_y);
   } else if (this->worm_state == AIMING) {
     render_worm_aiming(frame, camera_x, camera_y);
@@ -118,7 +127,37 @@ void Worm::render_worm_running(int frame, int camera_x, int camera_y) {
       SDL2pp::NullOpt, flip);
 }
 
-void Worm::render_worm_jumping(int frame, int camera_x, int camera_y) {}
+void Worm::render_worm_jumping(int frame, int camera_x, int camera_y) {
+  std::vector<SDL2pp::Texture *> animation;
+  bool loop = true;
+  switch (jump_phase) {
+    case JumpPhase::TAKEOFF:
+      animation = resource_pool.get_texture(WORM_START_JUMP);
+      loop = false;
+      break;
+    case JumpPhase::RISING:
+      animation = resource_pool.get_texture(WORM_JUMPING);
+      break;
+    case JumpPhase::FALLING:
+      animation = resource_pool.get_texture(WORM_FLY_DOWN);
+      break;
+    case JumpPhase::NONE:
+      return;
+  }
+
+  const uint32_t elapsed = frame - jump_phase_started_ticks;
+  const size_t frame_index = elapsed / 40;
+  const size_t animation_index =
+      loop ? frame_index % animation.size() : std::min(frame_index, animation.size() - 1);
+  SDL2pp::Texture *texture = animation.at(animation_index);
+  texture->SetBlendMode(SDL_BLENDMODE_BLEND);
+  texture->SetAlphaMod(255);
+
+  renderer.Copy(
+      *texture, SDL2pp::NullOpt,
+      SDL2pp::Rect(pos_x - camera_x, pos_y - 3 - camera_y, width + 2, height + 4), 0.0,
+      SDL2pp::NullOpt, choose_flip_direction());
+}
 
 void Worm::render_worm_aiming(int frame, int camera_x, int camera_y) {
   SDL_RendererFlip flip = choose_flip_direction();

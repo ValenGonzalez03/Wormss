@@ -23,14 +23,23 @@ struct texture_vals {
 
 #define SHORT_BEAM "short_beam"
 #define LONG_BEAM "long_beam"
+
 #define WORM_WALKING "worm_walking"
+#define WORM_START_JUMP "worm_start_jump"
 #define WORM_JUMPING "worm_jumping"
+#define WORM_BACK_JUMP "worm_back_jump"
+#define WORM_FLY_UP "worm_fly_up"
+#define WORM_FLY_DOWN "worm_fly_down"
+#define WORM_LANDING "worm_landing"
+
 #define WORM_AIMING_BAZ "worm_aiming_baz"
 #define WORM_AIMING_BAT "worm_aiming_bat"
 #define WORM_ATTACKING_BAT "worm_attacking_bat"
 #define WORM_AIMING_GRN "worm_aiming_grn"
+
 #define MISSILE "missile"
 #define GRENADE_TX "grenade"
+
 #define BAZOOKA_ICON "bazooka_icon"
 #define BASEBALL_ICON "baseball_icon"
 #define GRENADE_ICON "grenade_icon"

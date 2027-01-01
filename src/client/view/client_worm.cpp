@@ -10,11 +10,11 @@
 Worm::Worm(uint8_t id, uint8_t player_id, uint32_t health, int pos_x, int pos_y,
            int width, int height, float aim_angle, uint8_t direction,
            TeamColor team_color, WormState worm_state, JumpPhase jump_phase,
-           SDL2pp::Renderer &rend, ResourcePool &res_pool) :
+           uint8_t jump_type, SDL2pp::Renderer &rend, ResourcePool &res_pool) :
     id(id), player_id(player_id), health(health), pos_x(pos_x), pos_y(pos_y),
     width(width), height(height), aim_angle(aim_angle), direction(direction),
     team_color(team_color), worm_state(worm_state), jump_phase(jump_phase),
-    resource_pool(res_pool), renderer(rend) {
+    jump_type(jump_type), resource_pool(res_pool), renderer(rend) {
   jump_phase_started_ticks = SDL_GetTicks();
   weapon = new Bazooka(BAZOOKA);
 }
@@ -35,6 +35,7 @@ void Worm::update(const WormData &data, TeamColor team_color) {
     jump_phase = data.jump_phase;
     jump_phase_started_ticks = SDL_GetTicks();
   }
+  jump_type = data.jump_type;
   direction = data.direction;
   aim_angle = data.aim_angle;
 
@@ -130,13 +131,20 @@ void Worm::render_worm_running(int frame, int camera_x, int camera_y) {
 void Worm::render_worm_jumping(int frame, int camera_x, int camera_y) {
   std::vector<SDL2pp::Texture *> animation;
   bool loop = true;
+  uint32_t frame_duration = 40;
   switch (jump_phase) {
     case JumpPhase::TAKEOFF:
       animation = resource_pool.get_texture(WORM_START_JUMP);
       loop = false;
       break;
     case JumpPhase::RISING:
-      animation = resource_pool.get_texture(WORM_FLY_UP);
+      if (jump_type == JUMP_BACKWARD) {
+        animation = resource_pool.get_texture(WORM_BACK_JUMP);
+        loop = false;
+        frame_duration = 20;
+      } else {
+        animation = resource_pool.get_texture(WORM_FLY_UP);
+      }
       break;
     case JumpPhase::FALLING:
       animation = resource_pool.get_texture(WORM_FLY_DOWN);
@@ -150,7 +158,7 @@ void Worm::render_worm_jumping(int frame, int camera_x, int camera_y) {
   }
 
   const uint32_t elapsed = frame - jump_phase_started_ticks;
-  const size_t frame_index = elapsed / 40;
+  const size_t frame_index = elapsed / frame_duration;
   const size_t animation_index =
       loop ? frame_index % animation.size() : std::min(frame_index, animation.size() - 1);
   SDL2pp::Texture *texture = animation.at(animation_index);

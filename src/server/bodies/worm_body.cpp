@@ -9,6 +9,7 @@
 
 #define FALL_DAMAGE_THRESHOLD 3.0f    // Metros mínimos de caída para recibir daño
 #define FALL_DAMAGE_MULTIPLIER 10.0f  // Daño por cada metro adicional al threshold
+
 #define JUMP_TAKEOFF_DURATION 0.4f
 #define JUMP_LANDING_DURATION 0.24f
 
@@ -67,6 +68,7 @@ void WormBody::update(float dt) {
     jump_landing_remaining -= dt;
     if (jump_landing_remaining <= 0.0f) {
       jump_phase = JumpPhase::NONE;
+      pending_jump_type = JUMP_FORWARD;
     }
   }
 
@@ -143,7 +145,7 @@ void WormBody::jump(const uint8_t& dir, const uint8_t& jump_type) {
     return;
   }
   state = JUMPING;
-  pending_jump_type = jump_type;
+  pending_jump_type = jump_type == JUMP_BACKWARD ? JUMP_BACKWARD : JUMP_FORWARD;
   jump_takeoff_remaining = JUMP_TAKEOFF_DURATION;
   jump_phase = JumpPhase::TAKEOFF;
 }
@@ -334,6 +336,8 @@ WormState WormBody::get_state() { return state; }
 
 JumpPhase WormBody::get_jump_phase() const { return jump_phase; }
 
+uint8_t WormBody::get_jump_type() const { return pending_jump_type; }
+
 ServerWeapon* WormBody::get_weapon_selected() { return current_weapon.get(); }
 
 uint8_t WormBody::get_direction() { return direction; }
@@ -393,6 +397,7 @@ void WormBody::hit_a_surface() {
     } else if (jump_phase == JumpPhase::TAKEOFF) {
       jump_phase = JumpPhase::NONE;
       jump_takeoff_remaining = 0.0f;
+      pending_jump_type = JUMP_FORWARD;
     }
 
     check_for_fall_damage();

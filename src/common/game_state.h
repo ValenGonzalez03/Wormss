@@ -25,20 +25,22 @@ struct WormData {
   uint8_t direction;
   WormState state;
   JumpPhase jump_phase;
+  uint8_t jump_type;
   WeaponType current_weapon;
   float aim_angle;
 
   // Default constructor (PARA QUE COMPILE, REVISAR!!!!)
   WormData() :
       id(-1), player_id(-1), health(100), pos_x(0), pos_y(0), direction(RIGHT),
-      state(IDLE), jump_phase(JumpPhase::NONE), current_weapon(BAZOOKA), aim_angle(0) {}
+      state(IDLE), jump_phase(JumpPhase::NONE), jump_type(JUMP_FORWARD),
+      current_weapon(BAZOOKA), aim_angle(0) {}
 
   explicit WormData(uint8_t id, uint8_t player_id, uint32_t health, float pos_x,
                     float pos_y, uint8_t dir, WormState st, JumpPhase jump_phase,
-                    WeaponType wp, float angle) :
+                    uint8_t jump_type, WeaponType wp, float angle) :
       id(id), player_id(player_id), health(health), pos_x(pos_x), pos_y(pos_y),
-      direction(dir), state(st), jump_phase(jump_phase), current_weapon(wp),
-      aim_angle(angle) {}
+      direction(dir), state(st), jump_phase(jump_phase), jump_type(jump_type),
+      current_weapon(wp), aim_angle(angle) {}
 
   explicit WormData(ClientProtocol &prot) : pos_x(0), pos_y(0) {
     bool was_closed = false;
@@ -69,6 +71,9 @@ struct WormData {
 
     // Recibo la fase del salto
     this->jump_phase = static_cast<JumpPhase>(prot.recv_byte(was_closed));
+
+    // Recibo el tipo de salto
+    this->jump_type = prot.recv_byte(was_closed);
 
     // Recibo el arma actual equipada
     this->current_weapon = static_cast<WeaponType>(prot.recv_byte(was_closed));
@@ -102,6 +107,9 @@ struct WormData {
 
     // Envio la fase del salto
     prot.send_byte(static_cast<uint8_t>(this->jump_phase), was_closed);
+
+    // Envio el tipo de salto
+    prot.send_byte(this->jump_type, was_closed);
 
     // Envio el arma actual equipada
     prot.send_byte(this->current_weapon, was_closed);
@@ -315,8 +323,8 @@ struct GameState {
 
   void add_worm(const WormAttr &attr) {
     WormData worm(attr.id, attr.player_id, attr.health, attr.pos_x, attr.pos_y,
-                  attr.direction, attr.state, attr.jump_phase, attr.current_weapon,
-                  attr.aim_angle);
+                  attr.direction, attr.state, attr.jump_phase, attr.jump_type,
+                  attr.current_weapon, attr.aim_angle);
     worms_list.insert(std::pair<uint8_t, WormData>(worm.id, worm));
   }
 

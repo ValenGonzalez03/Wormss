@@ -142,6 +142,8 @@ class WormBody : public Body {
 
   JumpPhase get_jump_phase() const;
 
+  uint8_t get_jump_type() const;
+
   ServerWeapon* get_weapon_selected();
 
   uint8_t get_direction();

@@ -63,6 +63,7 @@ struct WormAttr {
   uint8_t direction;
   WormState state;
   JumpPhase jump_phase;
+  uint8_t jump_type;
   WeaponType current_weapon;
   float aim_angle;  // En radianes
 };

@@ -27,6 +27,7 @@ class Worm {
   TeamColor team_color;
   WormState worm_state;
   JumpPhase jump_phase;
+  uint8_t jump_type;
   uint32_t jump_phase_started_ticks = 0;
   Weapon *weapon;
   bool dead = false;
@@ -66,6 +67,7 @@ class Worm {
   explicit Worm(uint8_t id, uint8_t player_id, uint32_t health, int pos_x, int pos_y,
                 int width, int heigth, float aim_angle, uint8_t direction,
                 TeamColor team_color, WormState worm_state, JumpPhase jump_phase,
+                uint8_t jump_type,
                 SDL2pp::Renderer &rend,   // NOLINT(runtime/references)
                 ResourcePool &res_pool);  // NOLINT(runtime/references)
 
@@ -93,7 +95,7 @@ class Worm {
       pos_y(other.pos_y), width(other.width), height(other.height),
       aim_angle(other.aim_angle), direction(other.direction),
       team_color(other.team_color), worm_state(other.worm_state),
-      jump_phase(other.jump_phase),
+      jump_phase(other.jump_phase), jump_type(other.jump_type),
       jump_phase_started_ticks(other.jump_phase_started_ticks), weapon(nullptr),
       resource_pool(other.resource_pool), renderer(other.renderer) {
     assign_new_weapon(other.weapon->get_type());
